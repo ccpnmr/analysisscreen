@@ -1,12 +1,12 @@
 """
-Module Documentation here
+AnalysisScreen programme
 """
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2023"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
-               "Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__credits__ = ("Ed Brooksbank, Joanna Fox, Morgan Hayward, Victoria A Higman, Luca Mureddu",
+               "Eliza Płoskoń, Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -14,9 +14,9 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2023-10-31 17:38:48 +0000 (Tue, October 31, 2023) $"
-__version__ = "$Revision: 3.2.0 $"
+__modifiedBy__ = "$modifiedBy: Geerten Vuister $"
+__dateModified__ = "$dateModified: 2024-02-09 12:14:29 +0000 (Fri, February 09, 2024) $"
+__version__ = "$Revision: 3.2.2 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -44,29 +44,39 @@ class Screen(Assign):
     applicationName = ANALYSIS_SCREEN
     applicationVersion = applicationVersion
 
-    # def __init__(self, commandLineArguments):
-    #     Assign.__init__(self, commandLineArguments)
+    def _getUI(self):
+        """Get the user interface
+        :return a Ui instance
+        """
+        if self.args.interface == 'Gui':
+            from ccpn.AnalysisScreen.gui.Gui import AnalysisScreenGui
+            ui = AnalysisScreenGui(application=self)
 
-    #########################################    Start setup Menu      #############################################
+        else:
+            from ccpn.ui.Ui import NoUi
+            ui = NoUi(application=self)
 
-    def _setupMenus(self):
-        super()._setupMenus()
+        return ui
 
-        menuSpec = ('Screen',
-                    [
-                        ("Generate Mixtures...", self.showMixtureGenerationPopup, [('shortcut', 'gm')]),
-                        ("Mixtures Analysis", self.showMixtureAnalysis, [('shortcut', 'mi')]),
-                        (),
-                        ("Pre-Screening Inspection...", self.showPreScreeningInspectionPopup, []),
-                        ("Screening Pipeline", self.showScreeningPipeline, [('shortcut', 'pi')]),
-                        ("Hit Analysis", self.showHitAnalysisModule, [('shortcut', 'ha')]),
-                        ("QBindAnalysis", self.showQBindAnalysisModule, [('shortcut', 'qb')]),
-                        (),
-                        ("Decomposition (PCA)", self.showDecompositionModule, [('shortcut', 'de')]),
-                        ]
-                    )
-
-        self._addApplicationMenuSpec(menuSpec)
+    # GWV 9/2/24: Now in Gui.py
+    # def _setupMenus(self):
+    #     super()._setupMenus()
+    #
+    #     menuSpec = ('Screen',
+    #                 [
+    #                     ("Generate Mixtures...", self.showMixtureGenerationPopup, [('shortcut', 'gm')]),
+    #                     ("Mixtures Analysis", self.showMixtureAnalysis, [('shortcut', 'mi')]),
+    #                     (),
+    #                     ("Pre-Screening Inspection...", self.showPreScreeningInspectionPopup, []),
+    #                     ("Screening Pipeline", self.showScreeningPipeline, [('shortcut', 'pi')]),
+    #                     ("Hit Analysis", self.showHitAnalysisModule, [('shortcut', 'ha')]),
+    #                     ("QBindAnalysis", self.showQBindAnalysisModule, [('shortcut', 'qb')]),
+    #                     (),
+    #                     ("Decomposition (PCA)", self.showDecompositionModule, [('shortcut', 'de')]),
+    #                     ]
+    #                 )
+    #
+    #     self._addApplicationMenuSpec(menuSpec)
 
     def showMixtureGenerationPopup(self):
         """Show the Sample creation popup
