@@ -1,9 +1,9 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2023"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
-               "Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__credits__ = ("Ed Brooksbank, Joanna Fox, Morgan Hayward, Victoria A Higman, Luca Mureddu",
+               "Eliza Płoskoń, Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -11,9 +11,9 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2023-08-29 17:30:35 +0100 (Tue, August 29, 2023) $"
-__version__ = "$Revision: 3.2.0 $"
+__modifiedBy__ = "$modifiedBy: Geerten Vuister $"
+__dateModified__ = "$dateModified: 2024-03-20 13:39:44 +0000 (Wed, March 20, 2024) $"
+__version__ = "$Revision: 3.2.2 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -36,7 +36,7 @@ from ccpn.core.Sample import Sample
 from ccpn.core.Substance import Substance
 from ccpn.core.Spectrum import Spectrum
 from ccpn.core.DataTable import DataTable
-from ccpn.core.lib.Notifiers import Notifier
+from ccpn.core.lib.Notifiers import Notifier, CurrentNotifier
 from ccpn.core.lib.ContextManagers import notificationEchoBlocking
 from ccpn.AnalysisScreen.lib.experimentAnalysis.matching.Classifier import ClassifiersNames
 import ccpn.AnalysisScreen.lib.experimentAnalysis.matching.MatchingVariables as mv
@@ -1309,16 +1309,14 @@ class _NotifierHandler():
     def _setupNotifiers(gm):
 
         _NotifierHandler._notifiers.update({
-            'onCurrentPeak'     : Notifier(gm.current,
-                                           [Notifier.CURRENT],
+            'onCurrentPeak'     : CurrentNotifier(
                                            targetName=Peak._currentAttributeName,
                                            callback=partial(_NotifierHandler._onCurrentPeak, gm),
-                                           onceOnly=True),
-            'onCurrentSubstance': Notifier(gm.current,
-                                           [Notifier.CURRENT],
+                                           ),
+            'onCurrentSubstance': CurrentNotifier(
                                            targetName=Substance._currentAttributeName,
                                            callback=partial(_NotifierHandler._onCurrentSubstance, gm),
-                                           onceOnly=True),
+                                           ),
 
             'onDeletePeak'      : Notifier(gm.project,
                                            [Notifier.DELETE],

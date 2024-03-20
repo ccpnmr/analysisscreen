@@ -1,9 +1,9 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2023"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
-               "Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__credits__ = ("Ed Brooksbank, Joanna Fox, Morgan Hayward, Victoria A Higman, Luca Mureddu",
+               "Eliza Płoskoń, Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -11,9 +11,9 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2023-03-15 16:58:52 +0000 (Wed, March 15, 2023) $"
-__version__ = "$Revision: 3.1.1 $"
+__modifiedBy__ = "$modifiedBy: Geerten Vuister $"
+__dateModified__ = "$dateModified: 2024-03-20 13:39:44 +0000 (Wed, March 20, 2024) $"
+__version__ = "$Revision: 3.2.2 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -23,9 +23,19 @@ __date__ = "$Date: 2020-09-07 10:28:42 +0000 (Mon, September 07, 2020) $"
 # Start of code
 #=========================================================================================
 
+from collections import OrderedDict as od
+from collections import defaultdict
+import numpy as np
+
+import random
+import pandas as pd
+from math import isnan
+from functools import partial
+
+from PyQt5 import QtCore, QtGui, QtWidgets
+
 import ccpn.core
 ######## gui/ui imports
-from PyQt5 import QtCore, QtGui, QtWidgets
 from ccpn.ui.gui.modules.CcpnModule import CcpnModule
 from ccpn.ui.gui.widgets.Label import Label
 from ccpn.ui.gui.widgets.PulldownList import PulldownList
@@ -43,18 +53,13 @@ from ccpn.ui.gui.widgets.table.CustomPandasTable import CustomDataFrameTable
 from ccpn.ui.gui.widgets.Column import Column
 
 ######## core imports
-import random
-import pandas as pd
-from math import isnan
-from functools import partial
+
 from ccpn.util.Logging import getLogger
 from ccpn.util.Common import makeIterableList
 import ccpn.AnalysisScreen.lib.experimentAnalysis.matching.MatchingVariables as mv
 from ccpn.AnalysisScreen.lib.experimentAnalysis.matching.ConfidenceScoreDataBuilder import ScreenMatchFeatures as smf
-from ccpn.core.lib.Notifiers import Notifier
-from collections import OrderedDict as od
-from collections import defaultdict
-import numpy as np
+from ccpn.core.lib.Notifiers import Notifier, CurrentNotifier
+
 from ccpn.util.Path import aPath
 
 
@@ -86,9 +91,9 @@ class MatchesTrainingModule(CcpnModule):
             self.moduleArea = self.mainWindow.moduleArea
             self.preferences = self.application.preferences
             self.current = self.application.current
-            self._selectCurrentPeakNotifier = Notifier(self.current, [Notifier.CURRENT], targetName='peaks',
+            self._selectCurrentPeakNotifier = CurrentNotifier( targetName='peaks',
                                                        callback=self._selectCurrentPeakCallback,
-                                                       onceOnly=True)
+                                                       )
         self.screenMatchFeatures = smf()
         self._data = pd.DataFrame()
         self._createMainWidgets()
@@ -380,11 +385,13 @@ class MatchesTrainingModule(CcpnModule):
         self.trainingTable._close()
         super()._closeModule()
 
-from ccpn.ui.gui.widgets.CcpnModuleArea import CcpnModuleArea
 
-moduleArea = mainWindow.moduleArea
-m = MatchesTrainingModule(mainWindow)
-moduleArea.addModule(m)
+
+# from ccpn.ui.gui.widgets.CcpnModuleArea import CcpnModuleArea
+#
+# moduleArea = mainWindow.moduleArea
+# m = MatchesTrainingModule(mainWindow)
+# moduleArea.addModule(m)
 
 # if __name__ == '__main__':
 #     def _testData():
