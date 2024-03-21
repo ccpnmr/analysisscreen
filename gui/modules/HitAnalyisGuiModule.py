@@ -12,7 +12,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Geerten Vuister $"
-__dateModified__ = "$dateModified: 2024-03-21 08:08:45 +0000 (Thu, March 21, 2024) $"
+__dateModified__ = "$dateModified: 2024-03-21 11:51:38 +0000 (Thu, March 21, 2024) $"
 __version__ = "$Revision: 3.2.2 $"
 #=========================================================================================
 # Created
@@ -1312,45 +1312,53 @@ class _NotifierHandler():
             'onCurrentPeak'     : CurrentNotifier(
                                            targetName=Peak._currentAttributeName,
                                            callback=partial(_NotifierHandler._onCurrentPeak, gm),
-                                           ),
+                                           setterObject=gm,
+                                          ),
             'onCurrentSubstance': CurrentNotifier(
                                            targetName=Substance._currentAttributeName,
                                            callback=partial(_NotifierHandler._onCurrentSubstance, gm),
+                                           setterObject=gm,
                                            ),
 
-            'onDeletePeak'      : Notifier(gm.project,
-                                           [Notifier.DELETE],
+            'onDeletePeak'      : Notifier(gm.project, Notifier.DELETE,
                                            targetName=Peak.className,
                                            callback=partial(_NotifierHandler._peakDeleted, gm),
-                                           onceOnly=True),
+                                           onceOnly=True,
+                                           setterObject=gm,
+                                          ),
 
-            'onCreatePeak'      : Notifier(gm.project,
-                                           [Notifier.CREATE],
+            'onCreatePeak'      : Notifier(gm.project, Notifier.CREATE,
                                            targetName=Peak.className,
                                            callback=partial(_NotifierHandler._peakCreated, gm),
-                                           onceOnly=True),
+                                           onceOnly=True,
+                                           setterObject=gm,
+                                          ),
 
-            'onChangePeak'      : Notifier(gm.project,
-                                           [Notifier.CHANGE],
+            'onChangePeak'      : Notifier(gm.project, Notifier.CHANGE,
                                            targetName=Peak.className,
                                            callback=partial(_NotifierHandler._peakChanged, gm),
-                                           onceOnly=True),
+                                           onceOnly=True,
+                                           setterObject=gm,
+                                          ),
 
-            'onCreateDataTable' : Notifier(gm.project,
-                                           [Notifier.CREATE],
+            'onCreateDataTable' : Notifier(gm.project, Notifier.CREATE,
                                            targetName=DataTable.className,
                                            callback=partial(_NotifierHandler._dataTableCreated, gm),
-                                           onceOnly=True),
-            'onRenameDataTable' : Notifier(gm.project, [Notifier.RENAME],
+                                           onceOnly=True,
+                                           setterObject=gm,
+                                          ),
+            'onRenameDataTable' : Notifier(gm.project, Notifier.RENAME,
                                            targetName=DataTable.className,
                                            callback=partial(_NotifierHandler._dataTableRenamed, gm),
-                                           onceOnly=True),
+                                           onceOnly=True,
+                                           setterObject=gm,
+                                          ),
 
-            'onDeleteDataTable' : Notifier(gm.project,
-                                           [Notifier.DELETE],
+            'onDeleteDataTable' : Notifier(gm.project, Notifier.DELETE,
                                            targetName=DataTable.className,
                                            callback=partial(_NotifierHandler._dataTableDeleted, gm),
-                                           )
+                                           setterObject=gm,
+                                          )
             })
 
     @staticmethod
