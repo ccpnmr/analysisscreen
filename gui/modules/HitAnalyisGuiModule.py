@@ -12,7 +12,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Geerten Vuister $"
-__dateModified__ = "$dateModified: 2024-03-20 13:39:44 +0000 (Wed, March 20, 2024) $"
+__dateModified__ = "$dateModified: 2024-03-21 08:08:45 +0000 (Thu, March 21, 2024) $"
 __version__ = "$Revision: 3.2.2 $"
 #=========================================================================================
 # Created
@@ -1341,8 +1341,7 @@ class _NotifierHandler():
                                            targetName=DataTable.className,
                                            callback=partial(_NotifierHandler._dataTableCreated, gm),
                                            onceOnly=True),
-            'onRenameDataTable' : Notifier(gm.project,
-                                           [Notifier.RENAME],
+            'onRenameDataTable' : Notifier(gm.project, [Notifier.RENAME],
                                            targetName=DataTable.className,
                                            callback=partial(_NotifierHandler._dataTableRenamed, gm),
                                            onceOnly=True),
