@@ -193,7 +193,7 @@ class HitsAnalysis(_DataModuleBase):
         """
         return hLib._filterDataTable(dataFrame, conditions, sortBy, maxRow)
 
-    @sc.register
+    @sc.registerNotifier
     def update(self, *args, **kwargs):
         """
         This method is automatically called upon a change in the settings.
@@ -338,7 +338,7 @@ if __name__ == '__main__':
     data = hLib._getMockPeakMatches1D()
 
     md = HitsAnalysis(project=None)
-    md.settingsChanged.register(_testCallback)
+    md.settingsChanged.registerNotifier(_testCallback)
     md.data = data
     md.updateDeltaShifts()
     md.calculationMode = mv.Height
