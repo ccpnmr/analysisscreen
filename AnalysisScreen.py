@@ -15,7 +15,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Geerten Vuister $"
-__dateModified__ = "$dateModified: 2024-02-09 12:14:29 +0000 (Fri, February 09, 2024) $"
+__dateModified__ = "$dateModified: 2024-03-28 16:42:04 +0000 (Thu, March 28, 2024) $"
 __version__ = "$Revision: 3.2.2 $"
 #=========================================================================================
 # Created
@@ -99,7 +99,7 @@ class Screen(Assign):
         from ccpn.AnalysisScreen.gui.modules.MixtureAnalysis import MixtureAnalysis
 
         showSa = MixtureAnalysis(mainWindow=self.ui.mainWindow)
-        self.ui.mainWindow.moduleArea.addModule(showSa, position=position, relativeTo=relativeTo)
+        self.ui.mainWindow._addModule(showSa, position=position, relativeTo=relativeTo)
         return showSa
 
     @logCommand('application.')
@@ -109,7 +109,7 @@ class Screen(Assign):
         from ccpn.ui.gui.modules.PipelineModule import GuiPipeline
 
         guiPipeline = GuiPipeline(mainWindow=self.ui.mainWindow, pipes=loadedPipes, templates=None)
-        self.ui.mainWindow.moduleArea.addModule(guiPipeline, position='bottom')
+        self.ui.mainWindow._addModule(guiPipeline, position='bottom')
         return guiPipeline
 
     @logCommand('application.')
@@ -119,7 +119,7 @@ class Screen(Assign):
         from ccpn.AnalysisScreen.gui.modules.HitAnalyisGuiModule import HitsAnalysisGuiModule
 
         self.showScreeningHits = HitsAnalysisGuiModule(mainWindow=self.ui.mainWindow)
-        self.ui.mainWindow.moduleArea.addModule(self.showScreeningHits, position, None)
+        self.ui.mainWindow._addModule(self.showScreeningHits, position, None)
         return self.showScreeningHits
 
     @logCommand('application.')
@@ -128,7 +128,7 @@ class Screen(Assign):
         """
         from ccpn.AnalysisScreen.gui.modules.QBindAnalysis import QBindAnalysis
         mo = QBindAnalysis(mainWindow=self.ui.mainWindow)
-        self.ui.mainWindow.moduleArea.addModule(mo, position, None)
+        self.ui.mainWindow._addModule(mo, position, None)
         return mo
 
     @logCommand('application.')
@@ -139,7 +139,7 @@ class Screen(Assign):
             from ccpn.AnalysisMetabolomics.ui.gui.modules.PcaModule import PcaModule
 
             pcaModule = PcaModule(mainWindow=self.ui.mainWindow)
-            self.ui.mainWindow.moduleArea.addModule(pcaModule, position='bottom')
+            self.ui.mainWindow._addModule(pcaModule, position='bottom')
             return pcaModule
         except ImportError as ir:
             MessageDialog.showError("PCA Not Available", "The Metabolomics package is required for this module.")

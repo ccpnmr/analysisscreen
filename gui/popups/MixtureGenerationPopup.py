@@ -1,9 +1,9 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2022"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
-               "Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__credits__ = ("Ed Brooksbank, Joanna Fox, Morgan Hayward, Victoria A Higman, Luca Mureddu",
+               "Eliza Płoskoń, Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -11,9 +11,9 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Ed Brooksbank $"
-__dateModified__ = "$dateModified: 2022-12-14 19:07:10 +0000 (Wed, December 14, 2022) $"
-__version__ = "$Revision: 3.1.0 $"
+__modifiedBy__ = "$modifiedBy: Geerten Vuister $"
+__dateModified__ = "$dateModified: 2024-03-28 16:42:04 +0000 (Thu, March 28, 2024) $"
+__version__ = "$Revision: 3.2.2 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -72,7 +72,6 @@ class MixtureGenerationPopup(CcpnDialogMainWidget):
         else:
             self.mainWindow = mainWindow
             self.project = self.mainWindow.project
-            self.moduleArea = self.mainWindow.moduleArea
             self.application = self.mainWindow.application
             self.generalPreferences = self.application.preferences.general
             self.colourScheme = self.generalPreferences.colourScheme
@@ -322,9 +321,7 @@ class MixtureGenerationPopup(CcpnDialogMainWidget):
     def _openMixtureAnalysisModule(self, samples):
         """   """
         mixtureAnalysis = MixtureAnalysis(samples=samples, minimalDistance=self.ppmDistance.value(), mainWindow=self.mainWindow)
-        mixtureAnalysisModule = self.moduleArea.addModule(mixtureAnalysis, position='bottom')
-
-
+        self.mainWindow._addModule(mixtureAnalysis, position='bottom')
 
 
 class SAsettingPopup(QtWidgets.QDialog):
