@@ -11,9 +11,9 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Geerten Vuister $"
-__dateModified__ = "$dateModified: 2024-03-22 16:10:18 +0000 (Fri, March 22, 2024) $"
-__version__ = "$Revision: 3.2.2 $"
+__modifiedBy__ = "$modifiedBy: Ed Brooksbank $"
+__dateModified__ = "$dateModified: 2024-05-08 12:20:14 +0100 (Wed, May 08, 2024) $"
+__version__ = "$Revision: 3.2.5 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -177,9 +177,9 @@ def _show1DPeaksOnStrip(strip, peaks, extraPpmLimit=0.5, heightFactor=20.0, auto
         strip.zoom(xRange, yRange)
 
     else:  # default behaviour for navigate to peakPosition
-        from ccpn.ui.gui.lib.StripLib import navigateToPositionInStrip, _getCurrentZoomRatio
+        from ccpn.ui.gui.lib.StripLib import navigateToPositionInStrip, getZoomRatio
 
-        widths = _getCurrentZoomRatio(strip.viewRange())
+        widths = getZoomRatio(strip.viewRange())
         x = np.mean(positions)
         y = np.mean(heights)
         navigateToPositionInStrip(strip=strip, positions=[x, y], widths=widths)
