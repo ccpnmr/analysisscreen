@@ -1,9 +1,10 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2023"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
-               "Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
+               "Timothy J Ragan, Brian O Smith, Daniel Thompson",
+               "Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -11,9 +12,9 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Ed Brooksbank $"
-__dateModified__ = "$dateModified: 2023-06-29 17:45:26 +0100 (Thu, June 29, 2023) $"
-__version__ = "$Revision: 3.2.0 $"
+__modifiedBy__ = "$modifiedBy: Geerten Vuister $"
+__dateModified__ = "$dateModified: 2024-08-19 14:19:23 +0100 (Mon, August 19, 2024) $"
+__version__ = "$Revision: 3.2.5 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -30,37 +31,30 @@ __date__ = "$Date: 2017-04-07 10:28:42 +0000 (Fri, April 07, 2017) $"
 ######## core imports ########
 import pandas as pd
 import numpy as np
-import math
 from functools import partial
-from collections import OrderedDict as od, defaultdict
+from collections import OrderedDict as od
 from collections import defaultdict
 from ccpn.AnalysisScreen.lib.experimentAnalysis.matching import MatchingVariables as mv, HitAnalysisLib as hLib
 from ccpn.util.Logging import getLogger
 from ccpn.core.Peak import Peak
 from ccpn.core.lib.ContextManagers import notificationEchoBlocking, notificationBlanking
 from ccpn.AnalysisScreen.lib.experimentAnalysis.Common import _getReferencesFromSample
-from ccpn.util.Common import makeIterableList, _getObjectsByPids, _getPidsFromObjects
+from ccpn.util.Common import makeIterableList, _getObjectsByPids
 from ccpn.util.Common import flattenLists
 from ccpn.util.OrderedSet import OrderedSet
 from ccpn.core.Substance import Substance
 import re
 
 ######## gui/ui imports ########
-from PyQt5 import QtCore, QtGui, QtWidgets
-from ccpn.ui.gui.widgets.Base import Base
-from ccpn.ui.gui.modules.CcpnModule import CcpnModule
-from ccpn.ui.gui.widgets.Label import Label
+from PyQt5 import QtCore, QtWidgets
 from ccpn.ui.gui.widgets.LineEdit import LineEdit
 from ccpn.ui.gui.widgets.CheckBox import CheckBox
 from ccpn.ui.gui.widgets.PulldownList import PulldownList
-from ccpn.ui.gui.widgets.Frame import Frame, ScrollableFrame
-from ccpn.ui.gui.widgets.GuiTable import GuiTable, _getValueByHeader, _selectRowsOnTable, _colourTableByValue, _setValueByHeader
+from ccpn.ui.gui.widgets.Frame import Frame
 from ccpn.ui.gui.widgets.table.CustomPandasTable import CustomDataFrameTable
-from ccpn.ui.gui.widgets.table._TableModel import _TableModel
-from ccpn.ui.gui.widgets.Column import ColumnClass, Column
-import ccpn.ui.gui.lib.GuiStripContextMenus as cm
+from ccpn.ui.gui.widgets.Column import Column
+import ccpn.ui.gui.menus.StripContextMenus as cm
 from ccpn.ui.gui.widgets.ListWidget import ListWidget
-from ccpn.ui.gui.widgets.DoubleSpinbox import ScientificDoubleSpinBox
 from ccpn.ui.gui.widgets.CompoundWidgets import ScientificSpinBoxCompoundWidget
 from ccpn.ui.gui.widgets.ButtonList import ButtonList
 from ccpn.ui.gui.widgets.ScrollArea import ScrollArea
@@ -70,9 +64,8 @@ from ccpn.ui.gui.widgets.Menu import Menu
 from ccpn.ui.gui.widgets.PlotterWidget import PlotterWidget
 from ccpn.ui.gui.widgets.Icon import Icon
 from ccpn.ui.gui.widgets.CompoundView import CompoundView
-from ccpn.ui.gui.widgets import MessageDialog, BarGraphWidget as bg
+from ccpn.ui.gui.widgets import MessageDialog
 from ccpn.util.Colour import hexToRgb, spectrumColours, rgbaRatioToHex
-from ccpn.ui.gui.lib.mouseEvents import leftMouse, controlLeftMouse
 from ccpn.ui.gui.widgets.Font import Font
 import ccpn.ui.gui.guiSettings as gs
 import pyqtgraph as pg
