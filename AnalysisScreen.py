@@ -5,8 +5,9 @@ AnalysisScreen programme
 # Licence, Reference and Credits
 #=========================================================================================
 __copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Morgan Hayward, Victoria A Higman, Luca Mureddu",
-               "Eliza Płoskoń, Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
+               "Timothy J Ragan, Brian O Smith, Daniel Thompson",
+               "Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -15,8 +16,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Geerten Vuister $"
-__dateModified__ = "$dateModified: 2024-03-28 16:42:04 +0000 (Thu, March 28, 2024) $"
-__version__ = "$Revision: 3.2.2 $"
+__dateModified__ = "$dateModified: 2024-09-11 16:16:53 +0100 (Wed, September 11, 2024) $"
+__version__ = "$Revision: 3.2.5 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -28,13 +29,12 @@ __date__ = "$Date: 2018-12-20 15:44:34 +0000 (Thu, December 20, 2018) $"
 
 from ccpn.framework.Version import applicationVersion
 from ccpn.framework.Application import ANALYSIS_SCREEN
-from ccpn.pipes import loadedPipes
-from ccpn.ui.gui.widgets import MessageDialog
 from ccpn.AnalysisAssign.AnalysisAssign import Assign
-from ccpn.AnalysisScreen.pipes import _loadScreenPipes
+
 from ccpn.util.decorators import logCommand
+# from ccpn.pipes import loadedPipes
 
-
+from ccpn.AnalysisScreen.pipes import _loadScreenPipes
 _loadScreenPipes()  # load screen specific pipes
 
 
@@ -77,71 +77,71 @@ class Screen(Assign):
     #                 )
     #
     #     self._addApplicationMenuSpec(menuSpec)
-
-    def showMixtureGenerationPopup(self):
-        """Show the Sample creation popup
-        """
-        from ccpn.AnalysisScreen.gui.popups.MixtureGenerationPopup import MixtureGenerationPopup
-
-        popup = MixtureGenerationPopup(parent=self.ui.mainWindow, mainWindow=self.ui.mainWindow)
-        popup.exec_()
-
-    def showPreScreeningInspectionPopup(self):
-        from ccpn.AnalysisScreen.gui.popups.PreScreeningInspectionPopup import PreScreeningInspectionPopup
-        popup = PreScreeningInspectionPopup(parent=self.ui.mainWindow, mainWindow=self.ui.mainWindow)
-        popup.show()
-        popup.raise_()
-
-    @logCommand('application.')
-    def showMixtureAnalysis(self, position='bottom', relativeTo=None):
-        """Display the Mixtures Analysis Module
-        """
-        from ccpn.AnalysisScreen.gui.modules.MixtureAnalysis import MixtureAnalysis
-
-        showSa = MixtureAnalysis(mainWindow=self.ui.mainWindow)
-        self.ui.mainWindow._addModule(showSa, position=position, relativeTo=relativeTo)
-        return showSa
-
-    @logCommand('application.')
-    def showScreeningPipeline(self, position='bottom', relativeTo=None):
-        """Display the Screening pipeLine Module
-        """
-        from ccpn.ui.gui.modules.PipelineModule import GuiPipeline
-
-        guiPipeline = GuiPipeline(mainWindow=self.ui.mainWindow, pipes=loadedPipes, templates=None)
-        self.ui.mainWindow._addModule(guiPipeline, position='bottom')
-        return guiPipeline
-
-    @logCommand('application.')
-    def showHitAnalysisModule(self, position='top', relativeTo=None):
-        """Display the Hit Analysis Module
-        """
-        from ccpn.AnalysisScreen.gui.modules.HitAnalyisGuiModule import HitsAnalysisGuiModule
-
-        self.showScreeningHits = HitsAnalysisGuiModule(mainWindow=self.ui.mainWindow)
-        self.ui.mainWindow._addModule(self.showScreeningHits, position, None)
-        return self.showScreeningHits
-
-    @logCommand('application.')
-    def showQBindAnalysisModule(self, position='top', relativeTo=None):
-        """Display the QBindAnalysis  Module
-        """
-        from ccpn.AnalysisScreen.gui.modules.QBindAnalysis import QBindAnalysis
-        mo = QBindAnalysis(mainWindow=self.ui.mainWindow)
-        self.ui.mainWindow._addModule(mo, position, None)
-        return mo
-
-    @logCommand('application.')
-    def showDecompositionModule(self):
-        """Display the Decomposition Module
-        """
-        try:
-            from ccpn.AnalysisMetabolomics.ui.gui.modules.PcaModule import PcaModule
-
-            pcaModule = PcaModule(mainWindow=self.ui.mainWindow)
-            self.ui.mainWindow._addModule(pcaModule, position='bottom')
-            return pcaModule
-        except ImportError as ir:
-            MessageDialog.showError("PCA Not Available", "The Metabolomics package is required for this module.")
+    #
+    # def showMixtureGenerationPopup(self):
+    #     """Show the Sample creation popup
+    #     """
+    #     from ccpn.AnalysisScreen.gui.popups.MixtureGenerationPopup import MixtureGenerationPopup
+    #
+    #     popup = MixtureGenerationPopup(parent=self.ui.mainWindow, mainWindow=self.ui.mainWindow)
+    #     popup.exec_()
+    #
+    # def showPreScreeningInspectionPopup(self):
+    #     from ccpn.AnalysisScreen.gui.popups.PreScreeningInspectionPopup import PreScreeningInspectionPopup
+    #     popup = PreScreeningInspectionPopup(parent=self.ui.mainWindow, mainWindow=self.ui.mainWindow)
+    #     popup.show()
+    #     popup.raise_()
+    #
+    # @logCommand('application.')
+    # def showMixtureAnalysis(self, position='bottom', relativeTo=None):
+    #     """Display the Mixtures Analysis Module
+    #     """
+    #     from ccpn.AnalysisScreen.gui.modules.MixtureAnalysis import MixtureAnalysis
+    #
+    #     showSa = MixtureAnalysis(mainWindow=self.ui.mainWindow)
+    #     self.ui.mainWindow._addModule(showSa, position=position, relativeTo=relativeTo)
+    #     return showSa
+    #
+    # @logCommand('application.')
+    # def showScreeningPipeline(self, position='bottom', relativeTo=None):
+    #     """Display the Screening pipeLine Module
+    #     """
+    #     from ccpn.ui.gui.modules.PipelineModule import GuiPipeline
+    #
+    #     guiPipeline = GuiPipeline(mainWindow=self.ui.mainWindow, pipes=loadedPipes, templates=None)
+    #     self.ui.mainWindow._addModule(guiPipeline, position='bottom')
+    #     return guiPipeline
+    #
+    # @logCommand('application.')
+    # def showHitAnalysisModule(self, position='top', relativeTo=None):
+    #     """Display the Hit Analysis Module
+    #     """
+    #     from ccpn.AnalysisScreen.gui.modules.HitAnalyisGuiModule import HitsAnalysisGuiModule
+    #
+    #     self.showScreeningHits = HitsAnalysisGuiModule(mainWindow=self.ui.mainWindow)
+    #     self.ui.mainWindow._addModule(self.showScreeningHits, position, None)
+    #     return self.showScreeningHits
+    #
+    # @logCommand('application.')
+    # def showQBindAnalysisModule(self, position='top', relativeTo=None):
+    #     """Display the QBindAnalysis  Module
+    #     """
+    #     from ccpn.AnalysisScreen.gui.modules.QBindAnalysis import QBindAnalysis
+    #     mo = QBindAnalysis(mainWindow=self.ui.mainWindow)
+    #     self.ui.mainWindow._addModule(mo, position, None)
+    #     return mo
+    #
+    # @logCommand('application.')
+    # def showDecompositionModule(self):
+    #     """Display the Decomposition Module
+    #     """
+    #     try:
+    #         from ccpn.AnalysisMetabolomics.ui.gui.modules.PcaModule import PcaModule
+    #
+    #         pcaModule = PcaModule(mainWindow=self.ui.mainWindow)
+    #         self.ui.mainWindow._addModule(pcaModule, position='bottom')
+    #         return pcaModule
+    #     except ImportError as ir:
+    #         MessageDialog.showError("PCA Not Available", "The Metabolomics package is required for this module.")
 
     #########################################    End setup Menus      #############################################

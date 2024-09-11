@@ -16,7 +16,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Geerten Vuister $"
-__dateModified__ = "$dateModified: 2024-08-19 15:19:59 +0100 (Mon, August 19, 2024) $"
+__dateModified__ = "$dateModified: 2024-09-11 16:16:53 +0100 (Wed, September 11, 2024) $"
 __version__ = "$Revision: 3.2.5 $"
 #=========================================================================================
 # Created
@@ -28,7 +28,12 @@ __date__ = "$Date: 2024-02-09 10:28:40 +0000 (Fri, Feb 09, 2024) $"
 #=========================================================================================
 
 from ccpn.AnalysisAssign.gui.Gui import AnalysisAssignGui
+
 from ccpn.ui.gui.menus.MenuDefs import MACRO_MENU
+from ccpn.ui.gui.menus._MenuItems import Menu, Action, Separator
+from ccpn.ui.gui.widgets import MessageDialog
+
+from ccpn.util.decorators import logCommand
 
 
 class AnalysisScreenGui(AnalysisAssignGui):
@@ -40,22 +45,91 @@ class AnalysisScreenGui(AnalysisAssignGui):
         """
         menuDefs = super()._getMenuDefs()
 
-        app = self.application
-        menuDef = ('Screen',
-                    [
-                        ("Generate Mixtures...", app.showMixtureGenerationPopup, [('shortcut', 'gm')]),
-                        ("Mixtures Analysis", app.showMixtureAnalysis, [('shortcut', 'mi')]),
-                        (),
-                        ("Pre-Screening Inspection...", app.showPreScreeningInspectionPopup, []),
-                        ("Screening Pipeline", app.showScreeningPipeline, [('shortcut', 'pi')]),
-                        ("Hit Analysis", app.showHitAnalysisModule, [('shortcut', 'ha')]),
-                        ("QBindAnalysis", app.showQBindAnalysisModule, [('shortcut', 'qb')]),
-                        (),
-                        ("Decomposition (PCA)", app.showDecompositionModule, [('shortcut', 'de')]),
-                        ]
-                    )
+        menuDef = \
+    Menu('Screen',
+
+        Action("Generate Mixtures...", self.showMixtureGenerationPopup, shortcut='gm'),
+        Action("Mixtures Analysis", self.showMixtureAnalysis, shortcut='mi'),
+
+        Separator(),
+        Action("Pre-Screening Inspection...", self.showPreScreeningInspectionPopup),
+        Action("Screening Pipeline", self.showScreeningPipeline, shortcut='pi'),
+        Action("Hit Analysis", self.showHitAnalysisModule, shortcut='ha'),
+        Action("QBindAnalysis", self.showQBindAnalysisModule, shortcut='qb'),
+
+        Separator(),
+        Action("Decomposition (PCA)", self.showDecompositionModule, shortcut='de'),
+
+    )  # end Menu Screen
 
         # put it before the MACRO_MENU
         menuDefs.insertBefore([MACRO_MENU], menuDef=menuDef)
 
         return menuDefs
+
+    def showMixtureGenerationPopup(self):
+        """Show the Sample creation popup
+        """
+        from ccpn.AnalysisScreen.gui.popups.MixtureGenerationPopup import MixtureGenerationPopup
+
+        popup = MixtureGenerationPopup(parent=self.mainWindow, mainWindow=self.mainWindow)
+        popup.exec_()
+
+    def showPreScreeningInspectionPopup(self):
+        from ccpn.AnalysisScreen.gui.popups.PreScreeningInspectionPopup import PreScreeningInspectionPopup
+        popup = PreScreeningInspectionPopup(parent=self.mainWindow, mainWindow=self.mainWindow)
+        popup.show()
+        popup.raise_()
+
+    @logCommand('ui.')
+    def showMixtureAnalysis(self, position='bottom', relativeTo=None):
+        """Display the Mixtures Analysis Module
+        """
+        from ccpn.AnalysisScreen.gui.modules.MixtureAnalysis import MixtureAnalysis
+
+        showSa = MixtureAnalysis(mainWindow=self.mainWindow)
+        self.mainWindow._addModule(showSa, position=position, relativeTo=relativeTo)
+        return showSa
+
+    @logCommand('ui.')
+    def showScreeningPipeline(self, position='bottom', relativeTo=None):
+        """Display the Screening pipeLine Module
+        """
+        from ccpn.ui.gui.modules.PipelineModule import GuiPipeline
+        from ccpn.pipes import loadedPipes
+
+        guiPipeline = GuiPipeline(mainWindow=self.mainWindow, pipes=loadedPipes, templates=None)
+        self.mainWindow._addModule(guiPipeline, position='bottom')
+        return guiPipeline
+
+    @logCommand('ui.')
+    def showHitAnalysisModule(self, position='top', relativeTo=None):
+        """Display the Hit Analysis Module
+        """
+        from ccpn.AnalysisScreen.gui.modules.HitAnalyisGuiModule import HitsAnalysisGuiModule
+
+        self.showScreeningHits = HitsAnalysisGuiModule(mainWindow=self.mainWindow)
+        self.mainWindow._addModule(self.showScreeningHits, position, None)
+        return self.showScreeningHits
+
+    @logCommand('ui.')
+    def showQBindAnalysisModule(self, position='top', relativeTo=None):
+        """Display the QBindAnalysis  Module
+        """
+        from ccpn.AnalysisScreen.gui.modules.QBindAnalysis import QBindAnalysis
+        mo = QBindAnalysis(mainWindow=self.mainWindow)
+        self.mainWindow._addModule(mo, position, None)
+        return mo
+
+    @logCommand('ui.')
+    def showDecompositionModule(self):
+        """Display the Decomposition Module
+        """
+        try:
+            from ccpn.AnalysisMetabolomics.ui.gui.modules.PcaModule import PcaModule
+
+            pcaModule = PcaModule(mainWindow=self.mainWindow)
+            self.mainWindow._addModule(pcaModule, position='bottom')
+            return pcaModule
+        except ImportError as ir:
+            MessageDialog.showError("PCA Not Available", "The Metabolomics package is required for this module.")
