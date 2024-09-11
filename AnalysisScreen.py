@@ -16,7 +16,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Geerten Vuister $"
-__dateModified__ = "$dateModified: 2024-09-11 16:16:53 +0100 (Wed, September 11, 2024) $"
+__dateModified__ = "$dateModified: 2024-09-11 16:39:04 +0100 (Wed, September 11, 2024) $"
 __version__ = "$Revision: 3.2.5 $"
 #=========================================================================================
 # Created
@@ -58,7 +58,7 @@ class Screen(Assign):
 
         return ui
 
-    # GWV 9/2/24: Now in Gui.py
+    # GWV 9/2/24: Now in AnalysisScreen/gui/Gui.py
     # def _setupMenus(self):
     #     super()._setupMenus()
     #
