@@ -88,13 +88,11 @@ class MixtureGenerationPopup(CcpnDialogMainWidget):
         self.setCloseButton(callback=self.reject, tipText='Close')
         self.setDefaultButton(CcpnDialogMainWidget.CLOSEBUTTON)
 
+    def _postInit(self):
         # initialise the buttons and dialog size
-        self._postInit()
+        super()._postInit()
         self._okButton = self.dialogButtons.button(self.OKBUTTON)
-
         self.mainWidget.getLayout().setAlignment(QtCore.Qt.AlignTop)
-
-
 
     def _createWidgets(self):
 
