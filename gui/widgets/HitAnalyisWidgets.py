@@ -1640,8 +1640,9 @@ class _SetupNewHAPopup(CcpnDialogMainWidget):
         self.setCancelButton(callback=self.reject)
         self.setDefaultButton(CcpnDialogMainWidget.OKBUTTON)
 
+    def _postInit(self):
         # initialise the buttons and dialog size
-        self._postInit()
+        super()._postInit()
         self.getButton(self.OKBUTTON).setEnabled(True)
 
     def _ok(self):
