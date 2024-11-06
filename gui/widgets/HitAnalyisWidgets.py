@@ -796,7 +796,10 @@ class _SubstanceTable(CustomDataFrameTable):
         matchingTable = parent.matchingTable
         matchingTable.dataFrame = matchingDataFrame
         matchingTable.selectFirstRow()
-        self._displaySpectraOnSelection()
+        referencesPids = matchingDataFrame[mv.Reference_Pid].dropna().unique()
+
+        referencesSpectra = self.project.getObjectsByPids(referencesPids)
+        self._displaySpectraOnSelection(referencesSpectra)
         parent.hitScatterPlot.selectByPids(pids)
         if parent.topRighTabtwidget.tabText(parent.topRighTabtwidget.currentIndex()) == OtherPlots:
             parent.otherPlotsWidget._displayMolecules()
@@ -807,9 +810,9 @@ class _SubstanceTable(CustomDataFrameTable):
                 with notificationBlanking():
                     self.current.substances = substances
 
-    def _displaySpectraOnSelection(self):
+    def _displaySpectraOnSelection(self, referencesSpectra=None):
         if self.project:
-            _showSelectedSpectra(self)
+            _showSelectedSpectra(self, referencesSpectra)
 
     def _getSpectraFromSelection(self, selectedObjects=None):
         """
