@@ -2,8 +2,9 @@
 # Licence, Reference and Credits
 #=========================================================================================
 __copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Morgan Hayward, Victoria A Higman, Luca Mureddu",
-               "Eliza Płoskoń, Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
+               "Timothy J Ragan, Brian O Smith, Daniel Thompson",
+               "Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -12,8 +13,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-03-01 16:17:34 +0000 (Fri, March 01, 2024) $"
-__version__ = "$Revision: 3.2.2 $"
+__dateModified__ = "$dateModified: 2024-11-25 09:49:16 +0000 (Mon, November 25, 2024) $"
+__version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -357,64 +358,59 @@ class  CopyPeakListsBetweenSGroupsPipe(SpectraPipe):
         copiedPeaks = defaultdict(list)
         copiedPeakLists = []
         totOuterIter = len(_groups) - 1
-        with tqdm(total=totOuterIter, desc="Copying peaks", unit="step", leave=False) as progress:
-            for k in range(totOuterIter):
-                originSpectrumGroup = _groups[k]
-                destinationSpectrumGroup = _groups[k + 1]
-                totInner = len(originSpectrumGroup.spectra)
 
-                for i, originSpectrum in enumerate(originSpectrumGroup.spectra):
-                    if not self.pipeline.isRunning:
-                        raise RuntimeError('Pipeline is stopped')
+        for k in range(totOuterIter):
+            originSpectrumGroup = _groups[k]
+            destinationSpectrumGroup = _groups[k + 1]
 
-                    progress.update(1 / totInner)  # Update the progress bar
-                    percentage = round(progress.n / progress.total * 100, 2)
-                    dd = {'pipe': self, 'pipeIndex':pipeIndex, 'percentage':percentage}
-                    self._progressSignal.emit(dd)
-                    referenceSpectrum = referenceSpectrumGroup.spectra[i]
-                    referencePeakList = referenceSpectrum.peakLists[defaultPeakListIndice]
-                    originPeakList = originSpectrum.peakLists[defaultPeakListIndice]
-                    destinationSpectra = destinationSpectrumGroup.spectra
-                    destinationSpectrum = destinationSpectra[i]
-                    x1, y1 = originSpectrum.positions, originSpectrum.intensities
-                    x2, y2 = destinationSpectrum.positions, destinationSpectrum.intensities
-                    getLogger().info(f'Copying Peaks from {originSpectrum.pid} to {destinationSpectrum.pid}. ')
-                    if createNewPL:
-                        destinationPeakList = destinationSpectrum.newPeakList()  # if None a new peakList will be created
-                    else:
-                        destinationPeakList = destinationSpectrum.peakLists[-1]
-                        self.project.deleteObjects(*destinationPeakList.peaks)
-                    copiedPeakLists.append(destinationPeakList)
-                    originPeaks = originPeakList.peaks
-                    # first, lets copy in bulk
-                    newDestinationPeaks = []
-                    for referencePeak, originPeak in zip(referencePeakList.peaks, originPeakList.peaks):  #they must be the same length, as we just copied!
-                        newDestinationPeak = originPeak.copyTo(destinationPeakList)
-                        copiedPeaks[referencePeak].append(newDestinationPeak)
-                        newDestinationPeaks.append(newDestinationPeak)
+            for i, originSpectrum in enumerate(originSpectrumGroup.spectra):
+                if not self.pipeline.isRunning:
+                    raise RuntimeError('Pipeline is stopped')
 
-                    # apply local shifts to groups of peaks
-                    if doLocalAlignments:
-                        points = np.array([pk.pointPositions[0] for pk in originPeaks if pk.figureOfMerit >= toleranceFoM])
-                        if len(points)>0:
-                            _localAlignFromPeaks(newDestinationPeaks, points, originSpectrum, x1, y1, x2, y2, maxDeltaAllowed)
+                referenceSpectrum = referenceSpectrumGroup.spectra[i]
+                referencePeakList = referenceSpectrum.peakLists[defaultPeakListIndice]
+                originPeakList = originSpectrum.peakLists[defaultPeakListIndice]
+                destinationSpectra = destinationSpectrumGroup.spectra
+                destinationSpectrum = destinationSpectra[i]
+                x1, y1 = originSpectrum.positions, originSpectrum.intensities
+                x2, y2 = destinationSpectrum.positions, destinationSpectrum.intensities
+                getLogger().info(f'Copying Peaks from {originSpectrum.pid} to {destinationSpectrum.pid}. ')
+                if createNewPL:
+                    destinationPeakList = destinationSpectrum.newPeakList()  # if None a new peakList will be created
+                else:
+                    destinationPeakList = destinationSpectrum.peakLists[-1]
+                    self.project.deleteObjects(*destinationPeakList.peaks)
+                copiedPeakLists.append(destinationPeakList)
+                originPeaks = originPeakList.peaks
+                # first, lets copy in bulk
+                newDestinationPeaks = []
+                for referencePeak, originPeak in zip(referencePeakList.peaks, originPeakList.peaks):  #they must be the same length, as we just copied!
+                    newDestinationPeak = originPeak.copyTo(destinationPeakList)
+                    copiedPeaks[referencePeak].append(newDestinationPeak)
+                    newDestinationPeaks.append(newDestinationPeak)
 
-                    # finally we snap the peaks to new maxima.
-                    if keepAllProperties:
-                        continue
-                    elif keepPos:
-                        recalculatePeaksHeightAtPosition(destinationPeakList.peaks)
-                    else:
-                        # getLogger().info(f'Snapping peaks for {destinationPeakList.pid}...')
-                        snap1DPeaks(destinationPeakList.peaks,
-                                    ppmLimit=tolerance,
-                                    figOfMeritLimit=toleranceFoM,
-                                    rawDataDict=rawDataDict, )
+                # apply local shifts to groups of peaks
+                if doLocalAlignments:
+                    points = np.array([pk.pointPositions[0] for pk in originPeaks if pk.figureOfMerit >= toleranceFoM])
+                    if len(points)>0:
+                        _localAlignFromPeaks(newDestinationPeaks, points, originSpectrum, x1, y1, x2, y2, maxDeltaAllowed)
 
-                    if refit:
-                        from ccpn.core.lib.PeakPickers.PeakPicker1D import PeakPicker1D
-                        picker = PeakPicker1D(destinationSpectrum)
-                        picker.fitExistingPeaks(destinationPeakList.peaks, calculateVolume=True)
+                # finally we snap the peaks to new maxima.
+                if keepAllProperties:
+                    continue
+                elif keepPos:
+                    recalculatePeaksHeightAtPosition(destinationPeakList.peaks)
+                else:
+                    # getLogger().info(f'Snapping peaks for {destinationPeakList.pid}...')
+                    snap1DPeaks(destinationPeakList.peaks,
+                                ppmLimit=tolerance,
+                                figOfMeritLimit=toleranceFoM,
+                                rawDataDict=rawDataDict, )
+
+                if refit:
+                    from ccpn.core.lib.PeakPickers.PeakPicker1D import PeakPicker1D
+                    picker = PeakPicker1D(destinationSpectrum)
+                    picker.fitExistingPeaks(destinationPeakList.peaks, calculateVolume=True)
 
             self._correctPeakPositionsAfterSnap(copiedPeaks, controlSpectrumGroup, targetSpectrumGroup, rawDataDict, snrThreshold=snrThreshold)
             for copiedPeakList in copiedPeakLists:
