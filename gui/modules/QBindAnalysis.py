@@ -12,8 +12,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Ed Brooksbank $"
-__dateModified__ = "$dateModified: 2024-11-19 12:31:19 +0000 (Tue, November 19, 2024) $"
+__modifiedBy__ = "$modifiedBy: Luca Mureddu $"
+__dateModified__ = "$dateModified: 2024-11-20 20:00:20 +0000 (Wed, November 20, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -38,7 +38,7 @@ from ccpn.ui.gui.widgets.table.CustomPandasTable import CustomDataFrameTable
 from ccpn.framework.lib.experimentAnalysis.calculationModels._libraryFunctions import (calculateUncertaintiesError,
                                                                                        peakErrorBySNRs)
 from ccpn.ui.gui.widgets.CompoundWidgets import ListCompoundWidget
-from ccpn.AnalysisScreen.gui.modules.HitAnalyisGuiModule import _show1DPeaksOnStrip
+from ccpn.AnalysisScreen.gui.modules.HitAnalysisGuiModule import _show1DPeaksOnStrip
 from ccpn.util.Logging import getLogger
 
 ######## core imports

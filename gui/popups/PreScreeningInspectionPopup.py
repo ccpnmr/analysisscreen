@@ -13,8 +13,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Ed Brooksbank $"
-__dateModified__ = "$dateModified: 2024-09-16 10:12:08 +0100 (Mon, September 16, 2024) $"
-__version__ = "$Revision: 3.2.7 $"
+__dateModified__ = "$dateModified: 2024-11-26 10:32:56 +0000 (Tue, November 26, 2024) $"
+__version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -37,7 +37,9 @@ from ccpn.ui.gui.widgets.Frame import Frame
 from ccpn.ui.gui.widgets.MessageDialog import showWarning, showInfo
 from ccpn.ui.gui.widgets.PulldownListsForObjects import SpectrumGroupPulldown
 import ccpn.ui.gui.widgets.CompoundWidgets as cw
-from ccpn.AnalysisScreen.lib.experimentAnalysis.PreScreeningAnalysis import _calculatePreScreeningReport, _calculateFinalScores, _getInspectionResultFigure
+from ccpn.AnalysisScreen.lib.experimentAnalysis.PreScreeningAnalysis import (_calculatePreScreeningReport,
+                                                                             _calculateFinalScores,
+                                                                             _getInspectionResultFigure)
 import ccpn.AnalysisScreen.lib.experimentAnalysis.matching.MatchingVariables as mv
 from matplotlib.backends.backend_pdf import PdfPages
 from ccpn.util.Path import aPath, fetchDir, joinPath
@@ -54,17 +56,16 @@ XLSX = '.xlsx'
 MINIMUMWIDTHS = (None, 200)
 
 
-
-
 class PreScreeningInspectionPopup(CcpnDialogMainWidget):
     """
-
+    PreScreeningInspectionPopup implementation
     """
     FIXEDWIDTH = False
     FIXEDHEIGHT = False
 
     title = 'Pre-Screening Inspection'
-    def __init__(self, parent=None, mainWindow=None, title=title,  **kwds):
+
+    def __init__(self, parent=None, mainWindow=None, title=title, **kwds):
         super().__init__(parent, setLayout=True, windowTitle=title,
                          minimumSize=None, **kwds)
 
@@ -73,8 +74,6 @@ class PreScreeningInspectionPopup(CcpnDialogMainWidget):
             self.current = None
             self.mainWindow = mainWindow
             self._resultPlotPath = aPath('')
-
-
         else:
             self.mainWindow = mainWindow
             self.project = self.mainWindow.project
@@ -98,13 +97,13 @@ class PreScreeningInspectionPopup(CcpnDialogMainWidget):
 
         row = 0
         self.rsgp = SpectrumGroupPulldown(self.mainWidget, mainWindow=self.mainWindow, fixedWidths=MINIMUMWIDTHS,
-                                          labelText=ReferenceSpectrumGroup, grid=(row, 0), gridSpan=(1,2))
+                                          labelText=ReferenceSpectrumGroup, grid=(row, 0), gridSpan=(1, 2))
         row += 1
         self.csgp = SpectrumGroupPulldown(self.mainWidget, mainWindow=self.mainWindow, fixedWidths=MINIMUMWIDTHS,
-                                          labelText=ControlSpectrumGroup, grid=(row, 0), gridSpan=(1,2))
+                                          labelText=ControlSpectrumGroup, grid=(row, 0), gridSpan=(1, 2))
         row += 1
         self.tsgp = SpectrumGroupPulldown(self.mainWidget, mainWindow=self.mainWindow, fixedWidths=MINIMUMWIDTHS,
-                                          labelText=TargetSpectrumGroup, grid=(row, 0), gridSpan=(1,2))
+                                          labelText=TargetSpectrumGroup, grid=(row, 0), gridSpan=(1, 2))
         self._guessSelection(self.rsgp, ReferenceSpectrumGroup)
         self._guessSelection(self.csgp, ControlSpectrumGroup)
         self._guessSelection(self.tsgp, TargetSpectrumGroup)
@@ -116,39 +115,41 @@ class PreScreeningInspectionPopup(CcpnDialogMainWidget):
         row += 1
         self.interactiveLabel = Label(self.mainWidget, 'Open Interactive Plots', grid=(row, 0))
         self.interactiveCheckBox = CheckBox(self.mainWidget, text='', checked=True, grid=(row, 1))
-        row +=1
-        self._topframe = Frame(self.mainWidget, showBorder=True, grid=(row, 0), setLayout=True, gridSpan=(1,2))
+        row += 1
+        self._topframe = Frame(self.mainWidget, showBorder=True, grid=(row, 0), setLayout=True, gridSpan=(1, 2))
 
         frow = 0
         self.referenceLabel = Label(self._topframe, 'Reference-Control Variance',
                                     textColour=None, textSize=None, bold=True, italic=True,
                                     grid=(frow, 0))
 
-        frow+=1
+        frow += 1
         self.referenceResultLabel = Label(self._topframe, '', grid=(frow, 0))
-        frow+=1
+        frow += 1
         self.controlLabel = Label(self._topframe, 'Control-Target Variance',
                                   textColour=None, textSize=None, bold=True, italic=True,
                                   grid=(frow, 0))
-        frow+=1
+        frow += 1
         self.controlResultLabel = Label(self._topframe, '', grid=(frow, 0))
-        row +=1
+        row += 1
         self.exportButtons = ButtonList(self.mainWidget, texts=['Export Pdf Plots', 'Export Raw Data', 'Close'],
-                                        callbacks=[self._exportPdf, self._exportRaw, self.reject], grid=(row, 0), gridSpan=(1,2))
+                                        callbacks=[self._exportPdf, self._exportRaw, self.reject], grid=(row, 0),
+                                        gridSpan=(1, 2))
 
     def _pathChanged(self, *args):
         self._resultPlotPath = aPath(self.filePathW.getText())
 
-    def _guessSelection(self, widget, prefix):
+    @staticmethod
+    def _guessSelection(widget, prefix):
         toSelect = None
         sgTexts = widget.pulldownList.texts
         for text in sgTexts:
             pid = Pid(text)
-            id = pid.id
+            _id = pid.id
             prefix = prefix.split('_')[0]
-            if len(prefix)>0:
+            if len(prefix) > 0:
                 fl = prefix[0]
-                if id.startswith(fl):
+                if _id.startswith(fl):
                     toSelect = text
                     continue
         if toSelect:
@@ -175,7 +176,6 @@ class PreScreeningInspectionPopup(CcpnDialogMainWidget):
             plt.close('all')
             fig = _getInspectionResultFigure(df)
             plt.show()
-
 
     def _writeReportToLabels(self):
         if self.resultDataFrame is None:
@@ -221,7 +221,7 @@ class PreScreeningInspectionPopup(CcpnDialogMainWidget):
             fig = _getInspectionResultFigure(df)
             fig.tight_layout()
             pdf.savefig(fig, dpi=300)
-            showInfo('Saved',f'Report saved in {outputPath}')
+            showInfo('Saved', f'Report saved in {outputPath}')
 
     def _exportRaw(self):
 
@@ -233,17 +233,36 @@ class PreScreeningInspectionPopup(CcpnDialogMainWidget):
                                      acceptMode='save'
                                      )
         saveDialog._show()
-        outputPath = saveDialog.selectedFile()
+        if not (outputPath := saveDialog.selectedFile()):
+            return
         if not str(outputPath).endswith(XLSX):
             outputPath += XLSX
         df = self.resultDataFrame
         df.to_excel(str(outputPath))
         showInfo('Saved', f'Report saved in {outputPath}')
 
-if __name__ == '__main__':
+    def _cleanupDialog(self):
+        """Clean-up and unregister notifiers.
+        """
+        for ntfy in {self.csgp, self.rsgp, self.tsgp}:
+            if ntfy:
+                ntfy.unRegister()
+        self.csgp = self.rsgp = self.tsgp = None
+
+
+#=========================================================================================
+# main
+#=========================================================================================
+
+def main():
     from ccpn.ui.gui.widgets.Application import TestApplication
+
     app = TestApplication()
     popup = PreScreeningInspectionPopup(mainWindow=None)
     popup.show()
     popup.raise_()
     app.start()
+
+
+if __name__ == '__main__':
+    main()

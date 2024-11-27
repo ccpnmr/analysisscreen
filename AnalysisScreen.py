@@ -15,9 +15,9 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Geerten Vuister $"
-__dateModified__ = "$dateModified: 2024-09-11 16:39:04 +0100 (Wed, September 11, 2024) $"
-__version__ = "$Revision: 3.2.5 $"
+__modifiedBy__ = "$modifiedBy: Luca Mureddu $"
+__dateModified__ = "$dateModified: 2024-11-20 20:00:20 +0000 (Wed, November 20, 2024) $"
+__version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -58,6 +58,7 @@ class Screen(Assign):
 
         return ui
 
+    # EJB 27/11/24: merged Luca's - rename of modules.HitAnalysisGuiModule
     # GWV 9/2/24: Now in AnalysisScreen/gui/Gui.py
     # def _setupMenus(self):
     #     super()._setupMenus()
@@ -116,7 +117,7 @@ class Screen(Assign):
     # def showHitAnalysisModule(self, position='top', relativeTo=None):
     #     """Display the Hit Analysis Module
     #     """
-    #     from ccpn.AnalysisScreen.gui.modules.HitAnalyisGuiModule import HitsAnalysisGuiModule
+    #     from ccpn.AnalysisScreen.gui.modules.HitAnalysisGuiModule import HitsAnalysisGuiModule
     #
     #     self.showScreeningHits = HitsAnalysisGuiModule(mainWindow=self.ui.mainWindow)
     #     self.ui.mainWindow._addModule(self.showScreeningHits, position, None)

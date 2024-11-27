@@ -2,8 +2,9 @@
 # Licence, Reference and Credits
 #=========================================================================================
 __copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Morgan Hayward, Victoria A Higman, Luca Mureddu",
-               "Eliza Płoskoń, Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
+               "Timothy J Ragan, Brian O Smith, Daniel Thompson",
+               "Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -12,8 +13,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-01-16 17:48:54 +0000 (Tue, January 16, 2024) $"
-__version__ = "$Revision: 3.2.2 $"
+__dateModified__ = "$dateModified: 2024-11-25 09:49:16 +0000 (Mon, November 25, 2024) $"
+__version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -160,7 +161,8 @@ def _createMatchDF(pipe, referencesSpectrumGroup, controlSpectrumGroup, targetSp
     unmatchedTargetControlPeaks = []
     unmatchedReferencePeaks = []
     totalSteps = len(targetSpectrumGroup.spectra) + 1#final step after the loop
-    with tqdm(total=totalSteps, desc="Processing", unit="step", leave=False) as progress:
+    # with tqdm(total=totalSteps, desc="Processing", unit="step"):
+    if True:
         for referenceSpectrum, controlSpectrum, targetSpectrum, displacerSpectrum in zip(
                                                                                     referencesSpectra,
                                                                                     controlSpectrumGroup.spectra,
@@ -214,11 +216,6 @@ def _createMatchDF(pipe, referencesSpectrumGroup, controlSpectrumGroup, targetSp
                 if targetPeak not in (list(set(matchedTargetPeaks))):
                     unmatchedTargetControlPeaks.append((controlPeak, targetPeak))
 
-            progress.update(1)  # Update the progress bar
-            percentage = round(progress.n / progress.total * 100, 2)
-            dd = {'pipe': pipe, 'pipeIndex': pipeIndex, 'percentage': percentage}
-            pipe._progressSignal.emit(dd)
-
         df = pd.DataFrame(dDict)
         peakMatches1D[df.columns] = df.values
         ## now check and add missing substances in the dataset. For example because the reference spectra did not have peaks.
@@ -248,9 +245,6 @@ def _createMatchDF(pipe, referencesSpectrumGroup, controlSpectrumGroup, targetSp
         conditionData = hLib._getMatchingConditionsData()
         getLogger().info('Recalculating Matching Scores...')
         peakMatches1D = hLib._recalculateMatchingScoresData(project, peakMatches1D, conditionData, intraLimits=[0.005], rawDataDict=rawDataDict)
-        progress.update(1)  # Update the progress bar
-        dd = {'pipe': pipe, 'pipeIndex': pipeIndex, 'percentage': 100}
-        pipe._progressSignal.emit(dd)
     return peakMatches1D
 
 
