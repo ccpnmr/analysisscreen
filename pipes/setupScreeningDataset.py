@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-11-25 09:49:16 +0000 (Mon, November 25, 2024) $"
+__dateModified__ = "$dateModified: 2024-12-02 17:02:44 +0000 (Mon, December 02, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -369,11 +369,27 @@ class  SetupScreeningDatasetPipe(SpectraPipe):
                                                )
                 sgDict = hLib._getSGDict(*groups)
                 dataTable =  hLib._newDTfromDF(peakMatches1D, self.project, runName, sgDict=sgDict)
-                dataTable.setMetadata(mv.RunningPipelineSettings, self._kwargs)
+                humanPipelineKwargs = self.pipeline._getRunPipesSettings()
+                sgDataPaths = self._getDirSpectrumGroupsDataPaths(groups)
+                dataTable.setMetadata(mv.RunningPipelineSettings, humanPipelineKwargs)
+                dataTable.setMetadata(mv.SGDataPaths, sgDataPaths)
 
                 return spectra
             else:
                 getLogger().warning('Impossible to run Screening Matching without the Control or Target SpectrumGroup')
+
+    @staticmethod
+    def _getDirSpectrumGroupsDataPaths(spectrumGroups):
+        """_internal. Get the spectrumGroups spectra unique directory paths. Used for the pipeline settings (report)"""
+        from ccpn.util.Path import aPath
+        data = {}
+        for sg in spectrumGroups:
+            dd = set()
+            for sp in sg.spectra:
+                pa = aPath(sp.filePath)
+                dd.add(str(pa.parent))
+            data[sg.name] = list(dd)
+        return data
 
 
 SetupScreeningDatasetPipe.register()  # Registers the pipe in the pipeline

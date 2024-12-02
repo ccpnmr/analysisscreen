@@ -137,6 +137,30 @@ class HitsAnalysis(_DataModuleBase):
         """
         return self._matchingClassifier
 
+    def getSettingsDict(self):
+        """Creates a dictionary of settings with variable names as keys and their current values."""
+        settings = {
+            'Calculation Mode'            : self._calculationMode,
+            'Calculation Engine'          : self._calculationEngine,
+            'Displacement Engine'         : self._displacementEngine,
+            'Total Score Engine'          : self._totalScoreEngine,
+            'Relative S/N Engine'    : self._relativeSNRatioEngine,
+            'Scale Delta Score'           : self._scaleDeltaScore,
+            'Matching Score Engine'       : self._matchingScoreEngine,
+            'Matching Condition File Path': self._matchingConditionFilePath,
+            'Matching Intra Limits'       : self._matchingIntraLimits,
+            }
+        # add the filtering options only if active and selected. Otherwise, it could be confusing
+        if self._applyFilters and self._activeFilters:
+            filters = {mv.Matches: self._matchesFilter.getConditions(),
+                       mv.Substance: self._substanceFilter.getConditions(),
+                       mv.Sample: self._sampleFilter.getConditions()
+                       }
+            for activeFilterName in self._activeFilters:
+                settings.update(filters.get(activeFilterName, {}))
+
+        return settings
+
     def updateSignalChangeScores(self):
         self.data = hLib.reCalculateScoresByMode(self.data,
                                                  mode=self.calculationMode,

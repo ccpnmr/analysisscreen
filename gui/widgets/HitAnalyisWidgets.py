@@ -2,8 +2,9 @@
 # Licence, Reference and Credits
 #=========================================================================================
 __copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Morgan Hayward, Victoria A Higman, Luca Mureddu",
-               "Eliza Płoskoń, Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
+               "Timothy J Ragan, Brian O Smith, Daniel Thompson",
+               "Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -12,8 +13,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-03-05 16:11:27 +0000 (Tue, March 05, 2024) $"
-__version__ = "$Revision: 3.2.2 $"
+__dateModified__ = "$dateModified: 2024-12-02 17:02:44 +0000 (Mon, December 02, 2024) $"
+__version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -130,6 +131,7 @@ WarningLargeMultipleSelection = """Do you want to continue displaying all select
                                 \n(You might want to disable "Show all Spectra on multi-selection" from 
                                 the Appearance tab in the Settings)"""
 
+# CreateReport = 'Create Report...'
 
 def _addFlagsToContextMenu(obj, flagMenu):
     if flagMenu is not None:
@@ -1939,21 +1941,21 @@ class MatchesFilteringGroupWidget(FilteringGroupWidgetABC, hLib.MatchesFiltering
     """
     Substance class for creating the filtering widgets
     """
-    Name = 'Single Matches'
+    Name = mv.SingleMatches
 
 
 class SubstancesFilteringGroupWidget(FilteringGroupWidgetABC, hLib.SubstancesFilteringDefinition):
     """
     Substance class for creating the filtering widgets
     """
-    Name = 'Substances'
+    Name = mv.Substances
 
 
 class SamplesFilteringGroupWidget(FilteringGroupWidgetABC, hLib.SamplesFilteringDefinition):
     """
     Samples class for creating the filtering widgets
     """
-    Name = 'Samples'
+    Name = mv.Samples
 
 
 if __name__ == '__main__':

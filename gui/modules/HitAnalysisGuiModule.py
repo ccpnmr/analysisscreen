@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-11-20 19:58:48 +0000 (Wed, November 20, 2024) $"
+__dateModified__ = "$dateModified: 2024-12-02 17:02:44 +0000 (Mon, December 02, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -235,6 +235,8 @@ class HitsAnalysisGuiModule(CcpnModule):
         self._updateSilent = False
         self._setIconUpdatesDone()
         ## Remember last Table selections
+        self._updateDataTableMetaDataOnSettingsChanged()
+
 
     @property
     @hLib._setDataFrameType(mdf.PeakMatches1D)
@@ -884,8 +886,14 @@ class HitsAnalysisGuiModule(CcpnModule):
         newDataFrame = hLib._setCommentToReferences(self.data, ids, comment)
         self._setData(newDataFrame, updateDeltaShift=False, updateDeltaScores=False, updateDisplacementScores=False)
 
-    def _setDataFromPulldown(self, *args):
+    def _createReport(self):
+        """ Create a report from the selected dataTable"""
+        dataTable = self._dataTable
+        haSettings = self.hitAnalysis.getSettingsDict()
+        dataTable.setMetadata(mv.HitAnalysisSettings, haSettings)
 
+
+    def _setDataFromPulldown(self, *args):
         selectedObject = self._dataTablePulldown.getObject()
         selectedText = self._dataTablePulldown.getText()
         if selectedText == NEW:
@@ -979,6 +987,13 @@ class HitsAnalysisGuiModule(CcpnModule):
         :param value: the newValue. This will fire a set of registered calls.
         """
         setattr(self.hitAnalysis, theProperty, value)
+        self._updateDataTableMetaDataOnSettingsChanged()
+
+    def _updateDataTableMetaDataOnSettingsChanged(self):
+        if self._dataTable is not None:
+            haSettings = self.hitAnalysis.getSettingsDict()
+            haSettings.update({'Module': self.gid})
+            self._dataTable.setMetadata(mv.HitAnalysisSettings, haSettings)
 
     def _silentCallback(self, *args, **kwargs):
         self._setIconUpdatesDetected()
