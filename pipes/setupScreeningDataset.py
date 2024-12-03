@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-02 17:02:44 +0000 (Mon, December 02, 2024) $"
+__dateModified__ = "$dateModified: 2024-12-03 00:25:20 +0000 (Tue, December 03, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -385,10 +385,12 @@ class  SetupScreeningDatasetPipe(SpectraPipe):
         data = {}
         for sg in spectrumGroups:
             dd = set()
-            for sp in sg.spectra:
-                pa = aPath(sp.filePath)
-                dd.add(str(pa.parent))
-            data[sg.name] = list(dd)
+            if sg is not None:
+                for sp in sg.spectra:
+                    pa = aPath(sp.filePath)
+                    if pa:
+                        dd.add(str(pa.parent))
+                data[sg.name] = list(dd)
         return data
 
 

@@ -148,7 +148,7 @@ class HitsAnalysis(_DataModuleBase):
             'Scale Delta Score'           : self._scaleDeltaScore,
             'Matching Score Engine'       : self._matchingScoreEngine,
             'Matching Condition File Path': self._matchingConditionFilePath,
-            'Matching Intra Limits'       : self._matchingIntraLimits,
+            'Matching Intra Limits'       : list(self._matchingIntraLimits),
             }
         # add the filtering options only if active and selected. Otherwise, it could be confusing
         if self._applyFilters and self._activeFilters:
