@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-03 00:25:20 +0000 (Tue, December 03, 2024) $"
+__dateModified__ = "$dateModified: 2024-12-05 13:41:15 +0000 (Thu, December 05, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -184,28 +184,6 @@ def _show1DPeaksOnStrip(strip, peaks, extraPpmLimit=0.5, heightFactor=20.0, auto
         x = np.mean(positions)
         y = np.mean(heights)
         navigateToPositionInStrip(strip=strip, positions=[x, y], widths=widths)
-
-
-def _makeSerialisable(obj):
-    """
-    Recursively converts a dictionary (or other collections) to a serialisable format.
-    Non-serialisable elements are converted appropriately.
-    """
-    if isinstance(obj, dict):
-        return {key: _makeSerialisable(value) for key, value in obj.items()}
-    elif isinstance(obj, (list, tuple)):
-        return [_makeSerialisable(item) for item in obj]
-    elif isinstance(obj, set):  # Convert sets to lists
-        return list(obj)
-    else:
-        try:
-            # Try serialisation to check if the object is serialisable
-            import json
-            json.dumps(obj)
-            return obj
-        except (TypeError, ValueError):
-            # Replace non-serialisable types with a string representation
-            return str(obj)
 
 class HitsAnalysisGuiModule(CcpnModule):
     includeSettingsWidget = True
@@ -1013,9 +991,8 @@ class HitsAnalysisGuiModule(CcpnModule):
 
     def _updateDataTableMetaDataOnSettingsChanged(self):
         if self._dataTable is not None:
-            haSettings = self.hitAnalysis.getSettingsDict()
-            haSettingsD = _makeSerialisable(haSettings)
-            haSettingsD.update({'Module': str(self.gid)})
+            haSettingsD = {'Gui Module': str(self.gid)}
+            haSettingsD.update(self.hitAnalysis.getReportSettingsDict())
             self._dataTable.setMetadata(mv.HitAnalysisSettings, haSettingsD)
 
     def _silentCallback(self, *args, **kwargs):
