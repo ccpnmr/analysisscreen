@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-02 17:02:44 +0000 (Mon, December 02, 2024) $"
+__dateModified__ = "$dateModified: 2024-12-13 20:47:44 +0000 (Fri, December 13, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -58,7 +58,7 @@ PeakList = 'PeakList'
 Peak = 'Peak'
 Matches1Dname = 'matches1D'
 DataTableType = 'DataTable_Type'
-RunningPipelineSettings= 'Running_Pipeline_Settings'
+_HitAnalysisSourcePipeline= '_HitAnalysisSourcePipeline'
 HitAnalysisSettings= 'Hit_Analysis_Settings'
 SGDataPaths = 'SpectrumGroupDataPaths'
 SGpids = 'SpectrumGroupPids'

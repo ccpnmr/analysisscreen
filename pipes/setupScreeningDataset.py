@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-03 00:25:20 +0000 (Tue, December 03, 2024) $"
+__dateModified__ = "$dateModified: 2024-12-13 20:47:44 +0000 (Fri, December 13, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -371,7 +371,7 @@ class  SetupScreeningDatasetPipe(SpectraPipe):
                 dataTable =  hLib._newDTfromDF(peakMatches1D, self.project, runName, sgDict=sgDict)
                 humanPipelineKwargs = self.pipeline._getRunPipesSettings()
                 sgDataPaths = self._getDirSpectrumGroupsDataPaths(groups)
-                dataTable.setMetadata(mv.RunningPipelineSettings, humanPipelineKwargs)
+                dataTable.setMetadata(mv._HitAnalysisSourcePipeline, humanPipelineKwargs)
                 dataTable.setMetadata(mv.SGDataPaths, sgDataPaths)
 
                 return spectra
