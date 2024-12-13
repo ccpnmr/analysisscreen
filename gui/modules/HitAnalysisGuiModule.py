@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-05 13:41:15 +0000 (Thu, December 05, 2024) $"
+__dateModified__ = "$dateModified: 2024-12-13 10:05:56 +0000 (Fri, December 13, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -889,7 +889,7 @@ class HitsAnalysisGuiModule(CcpnModule):
     def _createReport(self):
         """ Create a report from the selected dataTable"""
         dataTable = self._dataTable
-        haSettings = self.hitAnalysis.getSettingsDict()
+        haSettings = self.hitAnalysis.getReportSettingsDict()
         dataTable.setMetadata(mv.HitAnalysisSettings, haSettings)
 
 
