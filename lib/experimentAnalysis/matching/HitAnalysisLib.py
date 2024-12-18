@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-13 20:47:44 +0000 (Fri, December 13, 2024) $"
+__dateModified__ = "$dateModified: 2024-12-18 12:04:04 +0000 (Wed, December 18, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -515,7 +515,9 @@ def _getUpdatedSampleDict(targetSpectrumPid, spectrumDf, totScoreCalc='sum', ref
     targetSpectrumName = targetSpectrumPid.split('SP:')[-1]
     controlPids = spectrumDf[mv.Control_Pid].dropna().unique()
     displacerPids = spectrumDf[mv.Displacer_Pid].dropna().unique()
-    spectral_Similarity = spectrumDf[mv.Spectral_Similarity].values[-1]
+    spectral_Similarity = np.nan
+    if mv.Spectral_Similarity in spectrumDf:
+        spectral_Similarity = spectrumDf[mv.Spectral_Similarity].values[-1]
 
     dd[mv.Target_Pid].append(targetSpectrumPid)
     dd[mv.SpectrumHit_Score].append(spectrumHit_Score)
