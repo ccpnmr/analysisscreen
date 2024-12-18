@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-13 10:05:56 +0000 (Fri, December 13, 2024) $"
+__dateModified__ = "$dateModified: 2024-12-18 12:35:43 +0000 (Wed, December 18, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -235,7 +235,6 @@ class HitsAnalysisGuiModule(CcpnModule):
         self._updateSilent = False
         self._setIconUpdatesDone()
         ## Remember last Table selections
-        self._updateDataTableMetaDataOnSettingsChanged()
 
 
     @property
@@ -886,13 +885,6 @@ class HitsAnalysisGuiModule(CcpnModule):
         newDataFrame = hLib._setCommentToReferences(self.data, ids, comment)
         self._setData(newDataFrame, updateDeltaShift=False, updateDeltaScores=False, updateDisplacementScores=False)
 
-    def _createReport(self):
-        """ Create a report from the selected dataTable"""
-        dataTable = self._dataTable
-        haSettings = self.hitAnalysis.getReportSettingsDict()
-        dataTable.setMetadata(mv.HitAnalysisSettings, haSettings)
-
-
     def _setDataFromPulldown(self, *args):
         selectedObject = self._dataTablePulldown.getObject()
         selectedText = self._dataTablePulldown.getText()
@@ -987,13 +979,6 @@ class HitsAnalysisGuiModule(CcpnModule):
         :param value: the newValue. This will fire a set of registered calls.
         """
         setattr(self.hitAnalysis, theProperty, value)
-        self._updateDataTableMetaDataOnSettingsChanged()
-
-    def _updateDataTableMetaDataOnSettingsChanged(self):
-        if self._dataTable is not None:
-            haSettingsD = {'Gui Module': str(self.gid)}
-            haSettingsD.update(self.hitAnalysis.getReportSettingsDict())
-            self._dataTable.setMetadata(mv.HitAnalysisSettings, haSettingsD)
 
     def _silentCallback(self, *args, **kwargs):
         self._setIconUpdatesDetected()
