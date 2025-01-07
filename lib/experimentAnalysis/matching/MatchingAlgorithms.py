@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2025-01-07 14:38:05 +0000 (Tue, January 07, 2025) $"
+__dateModified__ = "$dateModified: 2025-01-07 15:45:32 +0000 (Tue, January 07, 2025) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -301,11 +301,7 @@ class MatAlignMatch(_MatchingAbc):
         return matchedPairsIndices(references, targets, **kwargs)
 
 
-MatchingAlgorithms = [
-StringMatch,
-                NearestMatch,
-                      KmeansMatch,
-                      DTWMatch, ]
+MatchingAlgorithms = [StringMatch, DTWMatch, KmeansMatch, NearestMatch]
 MatchingAlgorithmsNames = [x.name for x in MatchingAlgorithms]
 MatchingAlgorithmsDict = {x.name:x for x in MatchingAlgorithms}
 
