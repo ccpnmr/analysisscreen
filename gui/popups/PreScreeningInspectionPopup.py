@@ -1,7 +1,7 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2025"
 __credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
                "Timothy J Ragan, Brian O Smith, Daniel Thompson",
                "Gary S Thompson & Geerten W Vuister")
@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Ed Brooksbank $"
-__dateModified__ = "$dateModified: 2024-11-26 10:32:56 +0000 (Tue, November 26, 2024) $"
+__dateModified__ = "$dateModified: 2025-01-07 16:32:24 +0000 (Tue, January 07, 2025) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -240,14 +240,6 @@ class PreScreeningInspectionPopup(CcpnDialogMainWidget):
         df = self.resultDataFrame
         df.to_excel(str(outputPath))
         showInfo('Saved', f'Report saved in {outputPath}')
-
-    def _cleanupDialog(self):
-        """Clean-up and unregister notifiers.
-        """
-        for ntfy in {self.csgp, self.rsgp, self.tsgp}:
-            if ntfy:
-                ntfy.unRegister()
-        self.csgp = self.rsgp = self.tsgp = None
 
 
 #=========================================================================================
