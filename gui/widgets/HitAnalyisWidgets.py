@@ -1,7 +1,7 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2025"
 __credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
                "Timothy J Ragan, Brian O Smith, Daniel Thompson",
                "Gary S Thompson & Geerten W Vuister")
@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-13 20:47:44 +0000 (Fri, December 13, 2024) $"
+__dateModified__ = "$dateModified: 2025-01-15 09:55:37 +0000 (Wed, January 15, 2025) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -963,8 +963,8 @@ class _SubstanceTable(CustomDataFrameTable):
         pptxPath = self._getPPTxSavingPath()
         if not pptxPath:
             return
-        from ccpn.util.pptxWriter.pptx_templates.Screening_report_pptx_writer import HitReportPresentation
-        from ccpn.util.pptxWriter.PPTxWriter import ScreenPPTxPresentation
+        from ccpn.util.pptx.pptx_templateMappers.ScreeningReportPPTxMapper import ScreeningReportTemplateMapper
+        from ccpn.util.pptx.PPTxWriter import ScreeningPresentationWriter
 
         mo = self.moduleParent
         dataTable = mo._dataTable
@@ -993,8 +993,8 @@ class _SubstanceTable(CustomDataFrameTable):
             mv.SGDataPaths               : spectrumGroupDataPaths,
             mv.HitAnalysisSettings       : haModuleSettings,
             }
-        tt = HitReportPresentation()
-        ppt = ScreenPPTxPresentation(tt, 'ignore')
+        tt = ScreeningReportTemplateMapper()
+        ppt = ScreeningPresentationWriter(tt, 'ignore')
         ppt.setData(**data)
         ppt.buildFromTemplate()
         ppt.save(pptxPath)
