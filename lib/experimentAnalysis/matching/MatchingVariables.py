@@ -1,9 +1,10 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2023"
-__credits__ = ("Ed Brooksbank, Joanna Fox, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
-               "Timothy J Ragan, Brian O Smith, Gary S Thompson & Geerten W Vuister")
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
+               "Timothy J Ragan, Brian O Smith, Daniel Thompson",
+               "Gary S Thompson & Geerten W Vuister")
 __licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
 __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
                  "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
@@ -12,8 +13,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2023-08-25 17:25:43 +0100 (Fri, August 25, 2023) $"
-__version__ = "$Revision: 3.2.0 $"
+__dateModified__ = "$dateModified: 2024-12-13 20:47:44 +0000 (Fri, December 13, 2024) $"
+__version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -34,6 +35,8 @@ Target = 'Target'                                       # Prefix: Used to create
 Displacer = 'Displacer'
 Sample = 'Sample'
 Substance = 'Substance'
+Samples = f'{Sample}s'
+Substances = f'{Substance}s'
 
 Reference_ = Reference+_                                 # Prefix: Used to create and query headers, e.g. when un-linking matches
 Control_ = Control+_                                     # Prefix: Used to create and query headers when un-linking matches
@@ -45,6 +48,7 @@ ExperimentType_ = 'ExperimentType_'
 Serial = 'Serial_'
 SpectrumGroup_ = 'SpectrumGroup_'
 
+SingleMatches = 'Single Matches'
 ## Suffixes
 Name = 'Name'
 Pid = 'Pid'
@@ -54,7 +58,9 @@ PeakList = 'PeakList'
 Peak = 'Peak'
 Matches1Dname = 'matches1D'
 DataTableType = 'DataTable_Type'
-RunningPipelineSettings= 'Running_Pipeline_Settings'
+_HitAnalysisSourcePipeline= '_HitAnalysisSourcePipeline'
+HitAnalysisSettings= 'Hit_Analysis_Settings'
+SGDataPaths = 'SpectrumGroupDataPaths'
 SGpids = 'SpectrumGroupPids'
 DSkey = 'ScreeningMatchingDataTable'                                 # -> str   | Private. key identifier for Data object including uuid
 _ID = '_ID'                                               # -> str.  | Private. Used to create a unique row identifier

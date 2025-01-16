@@ -12,8 +12,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Ed Brooksbank $"
-__dateModified__ = "$dateModified: 2024-11-26 10:34:52 +0000 (Tue, November 26, 2024) $"
+__modifiedBy__ = "$modifiedBy: Luca Mureddu $"
+__dateModified__ = "$dateModified: 2024-12-19 18:53:55 +0000 (Thu, December 19, 2024) $"
 __version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
@@ -39,13 +39,12 @@ import numpy as np
 from ccpn.util.Common import percentage
 from ccpn.framework.lib.pipeline.PipeBase import SpectraPipe, PIPE_SCREEN
 from ccpn.core.lib.peakUtils import recalculatePeaksHeightAtPosition
-from ccpn.core.lib.PeakPickers.PeakSnapping1D import snap1DPeaks, _getClosestHeight, _find1DCoordsForPeaks
+from ccpn.core.lib.PeakPickers.PeakSnapping1D import snap1DPeaks
 from ccpn.util.Logging import getLogger
 import ccpn.AnalysisScreen.lib.experimentAnalysis.matching.HitAnalysisLib as hLib
 from collections import defaultdict
 from ccpn.core.lib.PeakPickers.PeakPicker1D import _find1DPositiveMaxima, _getPositionsHeights, _find1DMaximaIndexes
-from ccpn.core.lib.PeakPickers.PeakSnapping1D import _1DregionsFromLimits, _getClosestHeight, _getBins, _SnapFlag, \
-    _countNearUnpickedMaxima
+from ccpn.core.lib.PeakPickers.PeakSnapping1D import _1DregionsFromLimits, _getClosestHeight, _SnapFlag, _countNearUnpickedMaxima
 from tqdm import tqdm
 import io
 
@@ -142,7 +141,10 @@ def dtw(x, y):
 
 def _getSegmentsForPoints(points, thresholdFactor=2.0):
     """
-    given an array of points, break the array in segments if the distance between two consecutive points is much larger than a threshold.
+    Implements a segmentation algorithm that partitions a given one-dimensional array of points into contiguous segments based on the
+    distances between consecutive points. The segmentation criterion is defined by a threshold, which is determined as the minimum
+    difference between adjacent points multiplied by a user-defined threshold factor.
+    In summary: Given an array of points, break the array in segments if the distance between two consecutive points is much larger than a threshold.
      Threshold given by the  minimum delta times a dlta factor
     :return: tuple of
         -) list of limits between the segments
@@ -193,6 +195,20 @@ def _peaksWithinLimits(peaks, minLim, maxLim):
 
 def _localAlignFromPeaks(newDestinationPeaks, points, originSpectrum, x1, y1, x2, y2, maxDeltaAllowed):
     #   divide peaks in segments. So we can determine and  apply a shift prior to the snapping
+    """
+    The input points are sorted and then divided into segments based on their distances from adjacent points. The segmentation uses a threshold factor
+    to determine the boundaries between segments, ensuring that large gaps between points indicate separate regions.
+
+    :param newDestinationPeaks:
+    :param points:
+    :param originSpectrum:
+    :param x1:
+    :param y1:
+    :param x2:
+    :param y2:
+    :param maxDeltaAllowed:
+    :return:
+    """
     points = sorted(points)
     limits, limitPairs, segments = _getSegmentsForPoints(points, thresholdFactor=2)
     if len(limitPairs) == 0:

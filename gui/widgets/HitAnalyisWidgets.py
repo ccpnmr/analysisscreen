@@ -1,7 +1,7 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2025"
 __credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
                "Timothy J Ragan, Brian O Smith, Daniel Thompson",
                "Gary S Thompson & Geerten W Vuister")
@@ -12,9 +12,9 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 #=========================================================================================
 # Last code modification
 #=========================================================================================
-__modifiedBy__ = "$modifiedBy: Geerten Vuister $"
-__dateModified__ = "$dateModified: 2024-08-19 14:19:23 +0100 (Mon, August 19, 2024) $"
-__version__ = "$Revision: 3.2.5 $"
+__modifiedBy__ = "$modifiedBy: Luca Mureddu $"
+__dateModified__ = "$dateModified: 2025-01-15 09:55:37 +0000 (Wed, January 15, 2025) $"
+__version__ = "$Revision: 3.2.11 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -123,6 +123,7 @@ WarningLargeMultipleSelection = """Do you want to continue displaying all select
                                 \n(You might want to disable "Show all Spectra on multi-selection" from 
                                 the Appearance tab in the Settings)"""
 
+# CreateReport = 'Create Report...'
 
 def _addFlagsToContextMenu(obj, flagMenu):
     if flagMenu is not None:
@@ -904,6 +905,16 @@ class _SubstanceTable(CustomDataFrameTable):
         df[mv.Serial] = np.arange(1, len(df) + 1)
         return self._displayedDf
 
+    def getRawVisibleDataFrame(self):
+        """ Return the raw dataframe for the visible Substance. Ordered as the visibile table"""
+        df = self.model()._getVisibleDataFrame(includeHiddenColumns=True)
+        pids = df[mv.Reference_SubstancePid].values
+        rawDf = self.dataFrame[self.dataFrame[mv.Reference_SubstancePid] == pids]
+        return rawDf
+
+    def getSelectedObjectsAsDataFrame(self):
+        return pd.DataFrame(self.getSelectedObjects())
+
     def build(self, dataFrame):
 
         self.moduleParent.matchingTable.clean()
@@ -923,12 +934,73 @@ class _SubstanceTable(CustomDataFrameTable):
             _addFlagsToContextMenu(self, self.flagMenu)
             # move flags to the top of the list
             menu.insertMenu(_topSeparator, self.flagMenu)
-            sa = menu.addAction('Open linked spectra on new display',
+            sa = menu.addAction('Open Linked Spectra on New Display',
                                 partial(_openLinkedSpectraOnNewDisplay, self))
             menu.insertAction(_topMenuItem, sa)
             menu.insertSeparator(_topMenuItem)
             ra = menu.addAction('Export Raw Data', self._exportRawData)
             menu.moveActionAboveName(ra, 'Export Visible Table')
+            reAct = menu.addAction('Create Report for Selected Substances', partial(self._createReportFromSubstances,'Selected'))
+            reAct = menu.addAction('Create Report for Visible Substances',  partial(self._createReportFromSubstances,'Visible'))
+            # reAct = menu.addAction('Create Report from All Substances', partial(self._createReportFromSubstances,'All'))
+            _separator = menu.insertSeparator( _actions[-1])
+
+
+    def _createReportFromSubstances(self, mode):
+        '''
+        mo
+        :param mode: str. one of All,  Visible or Selected
+        :return:
+        '''
+        pptxPath = self._getPPTxSavingPath()
+        if not pptxPath:
+            return
+        from ccpn.util.pptx.pptx_templateMappers.ScreeningReportPPTxMapper import ScreeningReportTemplateMapper
+        from ccpn.util.pptx.PPTxWriter import ScreeningPresentationWriter
+
+        mo = self.moduleParent
+        dataTable = mo._dataTable
+        if mode == 'Visible':
+            substanceTableDf = mo.substanceTable.getRawVisibleDataFrame()
+        elif mode == 'Selected':
+            substanceTableDf = mo.substanceTable.getSelectedObjectsAsDataFrame()
+        else:
+            substanceTableDf = mo.substanceTable.dataFrame
+
+        pids = substanceTableDf[mv.Reference_SubstancePid].values
+        # create the matching data for only the needed substances
+        matchingDataFrame = mo.getMatchesDataForPids(pids)
+        matchingDataFrame = hLib._removePlaceHolders(matchingDataFrame)  #don't include placeholder on GUI
+        matchingTable = matchingDataFrame
+
+        haModuleSettings = mo.hitAnalysis.getReportSettingsDict()
+        pipelineSettingsGroup = dataTable.getMetadata(mv._HitAnalysisSourcePipeline) or {}
+        spectrumGroupDataPaths = dataTable.getMetadata(mv.SGDataPaths) or {}
+
+        data = {
+            'substanceTable'             : substanceTableDf,
+            'matchingTable'              : matchingTable,
+            'dataTableName'              : dataTable.name,
+            mv._HitAnalysisSourcePipeline: pipelineSettingsGroup,
+            mv.SGDataPaths               : spectrumGroupDataPaths,
+            mv.HitAnalysisSettings       : haModuleSettings,
+            }
+        tt = ScreeningReportTemplateMapper()
+        ppt = ScreeningPresentationWriter(tt, 'ignore')
+        ppt.setData(**data)
+        ppt.buildFromTemplate()
+        ppt.save(pptxPath)
+
+    def _getPPTxSavingPath(self):
+        from ccpn.ui.gui.widgets.FileDialog import PPTxFileDialog
+        from ccpn.util.Path import aPath
+        saveDialog = PPTxFileDialog(parent=None, acceptMode='save', fileFilter=".pptx;;")
+        saveDialog._show()
+        path = saveDialog.selectedFile()
+        if path is not None:
+            path = aPath(path).assureSuffix('pptx')
+            return str(path)
+        return None
 
     def _exportRawData(self):
         if self.moduleParent:
@@ -1932,21 +2004,21 @@ class MatchesFilteringGroupWidget(FilteringGroupWidgetABC, hLib.MatchesFiltering
     """
     Substance class for creating the filtering widgets
     """
-    Name = 'Single Matches'
+    Name = mv.SingleMatches
 
 
 class SubstancesFilteringGroupWidget(FilteringGroupWidgetABC, hLib.SubstancesFilteringDefinition):
     """
     Substance class for creating the filtering widgets
     """
-    Name = 'Substances'
+    Name = mv.Substances
 
 
 class SamplesFilteringGroupWidget(FilteringGroupWidgetABC, hLib.SamplesFilteringDefinition):
     """
     Samples class for creating the filtering widgets
     """
-    Name = 'Samples'
+    Name = mv.Samples
 
 
 if __name__ == '__main__':

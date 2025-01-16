@@ -1,4 +1,30 @@
+#=========================================================================================
+# Licence, Reference and Credits
+#=========================================================================================
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
+               "Timothy J Ragan, Brian O Smith, Daniel Thompson",
+               "Gary S Thompson & Geerten W Vuister")
+__licence__ = ("CCPN licence. See https://ccpn.ac.uk/software/licensing/")
+__reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, L.G., & Vuister, G.W.",
+                 "CcpNmr AnalysisAssign: a flexible platform for integrated NMR analysis",
+                 "J.Biomol.Nmr (2016), 66, 111-124, https://doi.org/10.1007/s10858-016-0060-y")
+#=========================================================================================
+# Last code modification
+#=========================================================================================
+__modifiedBy__ = "$modifiedBy: Luca Mureddu $"
+__dateModified__ = "$dateModified: 2024-12-18 12:35:43 +0000 (Wed, December 18, 2024) $"
+__version__ = "$Revision: 3.2.11 $"
+#=========================================================================================
+# Created
+#=========================================================================================
+__author__ = "$Author: Luca Mureddu $"
+__date__ = "$Date: 2020-05-15 09:30:25 +0000 (Fri, May 15, 2020) $"
+#=========================================================================================
+# Start of code
+#=========================================================================================
 
+import re
 import pandas as pd
 from tqdm import tqdm
 import ccpn.AnalysisScreen.lib.experimentAnalysis.matching.MatchingDataFrames as mdf
@@ -136,6 +162,53 @@ class HitsAnalysis(_DataModuleBase):
         matching confidence between a reference-peak and a target-peak. More Details in its base class.
         """
         return self._matchingClassifier
+
+    @staticmethod
+    def _convertFilterConditionToReadableFormat(conditionList):
+        """
+        Converts a list of conditions into a human-readable, JSON-safe, and XML-safe string.
+        :param conditionList: List of lists where each sublist contains a condition and a value (e.g., [['>', '0.1'], ['<', '1']]).
+        :return: A readable, safe string.
+        """
+        readable_conditions = []
+        for condition, value in conditionList:
+            # Map the operators to more human-readable terms
+            readable_operator = mv.AllConditionsDict.get(condition, condition)  # Default to the original operator if unmapped
+            readable_conditions.append(f"{readable_operator} {value}")
+        return " and ".join(readable_conditions)
+
+
+    @staticmethod
+    def _camel2human(camel_str):
+        """
+        Converts camelCase or PascalCase to a human-readable string.
+        Example: 'DisplacementFraction' -> 'Displacement Fraction'
+        """
+        return re.sub(r'(?<!^)(?=[A-Z])', ' ', camel_str)
+
+    def getReportSettingsDict(self):
+        """Creates a dictionary of settings with variable names as keys and their current values used exclusively to generate a human-readable report."""
+        settings = {
+            'Calculation Mode'            : self._camel2human(self._calculationMode).title(),
+            'Calculation Engine'          : self._camel2human(self._calculationEngine).title(),
+            'Displacement Engine'      : self._camel2human(self._displacementEngine).title(),
+            'Total Score Engine'          : self._camel2human(self._totalScoreEngine).title(),
+            'Relative S/N Engine'        :    self._camel2human(self._relativeSNRatioEngine).title(),
+            'Scale Delta Score'           : 'Yes' if self._scaleDeltaScore else 'No',
+            }
+        # add the filtering options only if active and selected. Otherwise, it could be confusing
+        if self._applyFilters and self._activeFilters:
+            filters = {mv.Matches: self._matchesFilter.getConditions(),
+                       mv.Substance: self._substanceFilter.getConditions(),
+                       mv.Sample: self._sampleFilter.getConditions()
+                       }
+            for activeFilterName in self._activeFilters:
+                conditionsDict = filters.get(activeFilterName, {})
+                readableDict = {}
+                for key, conditionList in conditionsDict.items():
+                    readableDict[key] = self._convertFilterConditionToReadableFormat(conditionList)
+                settings.update(readableDict)
+        return settings
 
     def updateSignalChangeScores(self):
         self.data = hLib.reCalculateScoresByMode(self.data,
