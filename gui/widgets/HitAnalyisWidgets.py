@@ -13,8 +13,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2025-01-15 09:55:37 +0000 (Wed, January 15, 2025) $"
-__version__ = "$Revision: 3.2.11 $"
+__dateModified__ = "$dateModified: 2025-01-16 16:16:28 +0000 (Thu, January 16, 2025) $"
+__version__ = "$Revision: 3.2.12 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -74,7 +74,7 @@ from ccpn.ui.gui.popups.Dialog import CcpnDialogMainWidget
 from ccpn.ui.gui.widgets.PulldownListsForObjects import SpectrumGroupPulldown
 from ccpn.ui.gui.widgets.CompoundWidgets import EntryCompoundWidget, CheckBoxCompoundWidget
 from ccpn.ui.gui.widgets.ScatterPlotWidget import ScatterPlot, _ItemBC, ScatterSymbolsDict
-
+from ccpn.ui.gui.widgets.MessageDialog import showWarning
 
 ###################################################################################
 ############  Custom Widgets used in the main HitAnalysis GUIModule ###############
@@ -948,15 +948,18 @@ class _SubstanceTable(CustomDataFrameTable):
 
     def _createReportFromSubstances(self, mode):
         '''
-        mo
         :param mode: str. one of All,  Visible or Selected
         :return:
         '''
         pptxPath = self._getPPTxSavingPath()
         if not pptxPath:
             return
+        from ccpn.util.Path import aPath
         from ccpn.util.pptx.pptx_templateMappers.ScreeningReportPPTxMapper import ScreeningReportTemplateMapper
         from ccpn.util.pptx.PPTxWriter import ScreeningPresentationWriter
+        import ccpn.util.pptx.pptx_templateMappers.ScreeningReportPPTxMapper as screenReportMapper
+        from ccpn.util.pptx.PPTxTemplateABC import loadPPTxTemplateMapperObjects, TEMPLATE_DIR_NAME
+        from ccpn.framework.PathsAndUrls import userCcpnResourcesPath
 
         mo = self.moduleParent
         dataTable = mo._dataTable
@@ -985,8 +988,33 @@ class _SubstanceTable(CustomDataFrameTable):
             mv.SGDataPaths               : spectrumGroupDataPaths,
             mv.HitAnalysisSettings       : haModuleSettings,
             }
-        tt = ScreeningReportTemplateMapper()
-        ppt = ScreeningPresentationWriter(tt, 'ignore')
+
+        ## get the mappers
+        # 1) we check our default mappers and we get the names.
+        # 2) we check if a custom mapper has been cloned in the .ccpn/pptx with the same name.
+        # 3) if the custom mapper is available we load the py module and attempt to use the object (might be buggy/broken).
+        # 4) load and use the standard mapper provided in the code base.
+        mapperObj = None
+        defaultMapperPath = aPath(screenReportMapper.__file__) # 1) we check our default mappers and we get the names.
+        defaultMapperName = defaultMapperPath.name
+        internalResourcesDirPath = userCcpnResourcesPath / TEMPLATE_DIR_NAME
+        internalMapperPath = internalResourcesDirPath / defaultMapperName
+        if internalMapperPath.exists(): # 2) we check if a custom mapper has been cloned in the .ccpn/pptx with the same name.
+            try: # 3) if the custom mapper is available we load the py module and attempt to use the object (might be buggy/broken).
+                mapperClasses = loadPPTxTemplateMapperObjects(internalMapperPath)
+                if len(mapperClasses)>0:
+                    mapperClass = mapperClasses[-1]
+                    mapperObj = mapperClass()
+            except Exception as loadingError:
+                getLogger().warn(f'Error loading custom Screening mapper. {loadingError}')
+        else:
+            # 4) load and use the standard mapper provided in the code base.
+            mapperObj = ScreeningReportTemplateMapper()
+
+        if mapperObj is None:
+            showWarning('Cannot Generate the Report', 'No valid template Mappers available.')
+            return
+        ppt = ScreeningPresentationWriter(mapperObj, 'ignore')
         ppt.setData(**data)
         ppt.buildFromTemplate()
         ppt.save(pptxPath)
