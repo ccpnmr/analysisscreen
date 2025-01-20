@@ -13,8 +13,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2025-01-16 16:16:28 +0000 (Thu, January 16, 2025) $"
-__version__ = "$Revision: 3.2.12 $"
+__dateModified__ = "$dateModified: 2025-01-20 10:54:39 +0000 (Mon, January 20, 2025) $"
+__version__ = "$Revision: 3.3.1 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -964,7 +964,7 @@ class _SubstanceTable(CustomDataFrameTable):
             return
         from ccpn.util.Path import aPath
         from ccpn.util.pptx.pptx_templateMappers.ScreeningReportPPTxMapper import ScreeningReportTemplateMapper
-        from ccpn.util.pptx.PPTxWriter import ScreeningPresentationWriter
+        from ccpn.util.pptx.PPTxWriter import PPTxPresentationWriter
         import ccpn.util.pptx.pptx_templateMappers.ScreeningReportPPTxMapper as screenReportMapper
         from ccpn.util.pptx.PPTxTemplateABC import loadPPTxTemplateMapperObjects, TEMPLATE_DIR_NAME
         from ccpn.framework.PathsAndUrls import userCcpnResourcesPath
@@ -1022,7 +1022,7 @@ class _SubstanceTable(CustomDataFrameTable):
         if mapperObj is None:
             showWarning('Cannot Generate the Report', 'No valid template Mappers available.')
             return
-        ppt = ScreeningPresentationWriter(mapperObj, 'ignore')
+        ppt = PPTxPresentationWriter(mapperObj, 'ignore')
         ppt.setData(**data)
         ppt.buildFromTemplate()
         ppt.save(pptxPath)
