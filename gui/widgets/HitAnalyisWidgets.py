@@ -13,7 +13,7 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2025-01-20 10:54:39 +0000 (Mon, January 20, 2025) $"
+__dateModified__ = "$dateModified: 2025-01-20 19:10:02 +0000 (Mon, January 20, 2025) $"
 __version__ = "$Revision: 3.3.1 $"
 #=========================================================================================
 # Created
@@ -1012,18 +1012,17 @@ class _SubstanceTable(CustomDataFrameTable):
                 mapperClasses = loadPPTxTemplateMapperObjects(internalMapperPath)
                 if len(mapperClasses)>0:
                     mapperClass = mapperClasses[-1]
-                    mapperObj = mapperClass()
+                    mapperObj = mapperClass(dataDict=data)
             except Exception as loadingError:
                 getLogger().warn(f'Error loading custom Screening mapper. {loadingError}')
         else:
             # 4) load and use the standard mapper provided in the code base.
-            mapperObj = ScreeningReportTemplateMapper()
+            mapperObj = ScreeningReportTemplateMapper(dataDict=data)
 
         if mapperObj is None:
             showWarning('Cannot Generate the Report', 'No valid template Mappers available.')
             return
         ppt = PPTxPresentationWriter(mapperObj, 'ignore')
-        ppt.setData(**data)
         ppt.buildFromTemplate()
         ppt.save(pptxPath)
 
