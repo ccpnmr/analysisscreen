@@ -1,7 +1,7 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2025"
 __credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
                "Timothy J Ragan, Brian O Smith, Daniel Thompson",
                "Gary S Thompson & Geerten W Vuister")
@@ -13,8 +13,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-13 20:47:44 +0000 (Fri, December 13, 2024) $"
-__version__ = "$Revision: 3.2.11 $"
+__dateModified__ = "$dateModified: 2025-02-14 19:55:16 +0000 (Fri, February 14, 2025) $"
+__version__ = "$Revision: 3.3.1 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -60,11 +60,11 @@ from ccpn.AnalysisScreen.lib.experimentAnalysis.Common import SampleReferenceSin
 
 
 PipeName = 'Setup Screening dataset'
-ReferenceSpectrumGroup = 'Reference_SpectrumGroup'
+OriginSpectrumGroup = 'Origin_SpectrumGroup'
 ControlSpectrumGroup = 'Control_SpectrumGroup'
 DisplacerSpectrumGroup = 'Displacer_SpectrumGroup'
 TargetSpectrumGroup = 'Target_SpectrumGroup'
-SGVarNames = [ReferenceSpectrumGroup, ControlSpectrumGroup, TargetSpectrumGroup, DisplacerSpectrumGroup]
+SGVarNames = [OriginSpectrumGroup, ControlSpectrumGroup, TargetSpectrumGroup, DisplacerSpectrumGroup]
 PeakListIndice = 'PeakList_Indice'
 MatchingLabel = 'Matching_Engine'
 RunName = 'Run_Name'
@@ -80,7 +80,7 @@ DefaultPeakProperty = Height
 AvailableExpTypes = mv.MatchTrainingSet4Exp
 
 ## Widget variables and/or _kwargs keys
-ReferenceSpectrumGroup = 'Reference_SpectrumGroup'
+OriginSpectrumGroup = 'Origin_SpectrumGroup'
 Control_SpectrumGroup = 'Control_SpectrumGroup'
 Target_SpectrumGroup = 'Target_SpectrumGroup'
 RefsFromSU = 'Use_Substance_referenceSpectra'
@@ -313,15 +313,15 @@ class  SetupScreeningDatasetPipe(SpectraPipe):
     pipeCategory = PIPE_SCREEN
 
     _kwargs = {
-                ReferenceSpectrumGroup: 'ReferenceSpectrumGroup.pid',
-                ControlSpectrumGroup: 'ControlSpectrumGroup.pid',  # this will be replaced by the SG pid in the gui
-                TargetSpectrumGroup: 'TargetSpectrumGroup.pid',
-                DisplacerSpectrumGroup: 'DisplacerSpectrumGroup.pid',
-                MatchingLabel: DefaultMatchingEngine,
-                RefsFromSU: DefaultRefsFromSU,
-                RunName: DefaultRunName,
+                OriginSpectrumGroup      : 'OriginSpectrumGroup.pid',
+                ControlSpectrumGroup     : 'ControlSpectrumGroup.pid',  # this will be replaced by the SG pid in the gui
+                TargetSpectrumGroup      : 'TargetSpectrumGroup.pid',
+                DisplacerSpectrumGroup   : 'DisplacerSpectrumGroup.pid',
+                MatchingLabel            : DefaultMatchingEngine,
+                RefsFromSU               : DefaultRefsFromSU,
+                RunName                  : DefaultRunName,
                 TrainingClassifierExpType: DefaultTrainingClassifierExpType,
-                AutoScaleControlSpectra: DefaultAutoScaleControlSpectra,
+                AutoScaleControlSpectra  : DefaultAutoScaleControlSpectra,
                 # TargetPeakListIndex:DefaultTargetPeakListIndex,
                 # ReferencePeakListIndex:DefaultReferencePeakListIndex
                 }
@@ -336,11 +336,10 @@ class  SetupScreeningDatasetPipe(SpectraPipe):
         getLogger().info(pformat(self._kwargs, compact=True))
         pipeIndex = kwargs.get('pipeIndex')
         self.pipeline._set1DRawDataDict()  # we need to refresh the rawData as we shift the values
-        referencesSpectrumGroup = self._getSpectrumGroup(self._kwargs[ReferenceSpectrumGroup])
+        referencesSpectrumGroup = self._getSpectrumGroup(self._kwargs[OriginSpectrumGroup])
         controlSpectrumGroup = self._getSpectrumGroup(self._kwargs[ControlSpectrumGroup])
         targetSpectrumGroup = self._getSpectrumGroup(self._kwargs[TargetSpectrumGroup])
         displacerSpectrumGroup = self._getSpectrumGroup(self._kwargs[DisplacerSpectrumGroup])
-        groups = [referencesSpectrumGroup, controlSpectrumGroup, targetSpectrumGroup, displacerSpectrumGroup]
         matchingEngineName = self._kwargs[MatchingLabel]
         refsFromSU = self._kwargs[RefsFromSU]
         matchingEngine = MatchingAlgorithmsDict.get(matchingEngineName)

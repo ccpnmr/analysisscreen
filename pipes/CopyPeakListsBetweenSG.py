@@ -1,7 +1,7 @@
 #=========================================================================================
 # Licence, Reference and Credits
 #=========================================================================================
-__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2024"
+__copyright__ = "Copyright (C) CCPN project (https://www.ccpn.ac.uk) 2014 - 2025"
 __credits__ = ("Ed Brooksbank, Morgan Hayward, Victoria A Higman, Luca Mureddu, Eliza Płoskoń",
                "Timothy J Ragan, Brian O Smith, Daniel Thompson",
                "Gary S Thompson & Geerten W Vuister")
@@ -13,8 +13,8 @@ __reference__ = ("Skinner, S.P., Fogh, R.H., Boucher, W., Ragan, T.J., Mureddu, 
 # Last code modification
 #=========================================================================================
 __modifiedBy__ = "$modifiedBy: Luca Mureddu $"
-__dateModified__ = "$dateModified: 2024-12-19 18:53:55 +0000 (Thu, December 19, 2024) $"
-__version__ = "$Revision: 3.2.11 $"
+__dateModified__ = "$dateModified: 2025-02-14 19:55:16 +0000 (Fri, February 14, 2025) $"
+__version__ = "$Revision: 3.3.1 $"
 #=========================================================================================
 # Created
 #=========================================================================================
@@ -56,10 +56,11 @@ import io
 
 PipeName = 'Copy PeakLists'
 ReferenceSpectrumGroup = 'Reference_SpectrumGroup'
+OriginSpectrumGroup = 'Origin_SpectrumGroup'
 ControlSpectrumGroup = 'Control_SpectrumGroup'
 DisplacerSpectrumGroup = 'Displacer_SpectrumGroup'
 TargetSpectrumGroup = 'Target_SpectrumGroup'
-SGVarNames = [ReferenceSpectrumGroup, ControlSpectrumGroup, TargetSpectrumGroup, DisplacerSpectrumGroup]
+SGVarNames = [OriginSpectrumGroup, ControlSpectrumGroup, TargetSpectrumGroup, DisplacerSpectrumGroup]
 SnapNewPeak = 'Snap_Peaks'
 SnapNegPeak = 'Snap_To_Negative_Peaks'
 LocalAlignments = 'Optimise With Local Alignments'
@@ -316,7 +317,7 @@ class CopyPeakListsBetweenSGroupsPipe(SpectraPipe):
     pipeCategory = PIPE_SCREEN
 
     _kwargs = {
-        ReferenceSpectrumGroup: 'ReferenceSpectrumGroup.pid',
+        OriginSpectrumGroup: 'OriginSpectrumGroup.pid',
         ControlSpectrumGroup  : 'ControlSpectrumGroup.pid',  # this will be replaced by the SG pid in the gui
         TargetSpectrumGroup   : 'TargetSpectrumGroup.pid',
         DisplacerSpectrumGroup: 'DisplacerSpectrumGroup.pid',
@@ -339,7 +340,7 @@ class CopyPeakListsBetweenSGroupsPipe(SpectraPipe):
         pipeIndex = kwargs.get('pipeIndex')
         rawDataDict = self.pipeline._rawDataDict
         maxDeltaAllowed = 1  # ppm
-        referenceSpectrumGroup = self._getSpectrumGroup(self._kwargs[ReferenceSpectrumGroup])
+        originSpectrumGroup = self._getSpectrumGroup(self._kwargs[OriginSpectrumGroup])
         controlSpectrumGroup = self._getSpectrumGroup(self._kwargs[ControlSpectrumGroup])
         targetSpectrumGroup = self._getSpectrumGroup(self._kwargs[TargetSpectrumGroup])
         displacerSpectrumGroup = self._getSpectrumGroup(self._kwargs[DisplacerSpectrumGroup])
@@ -365,12 +366,12 @@ class CopyPeakListsBetweenSGroupsPipe(SpectraPipe):
         if self.project is None:
             return spectra
 
-        if referenceSpectrumGroup is None or len(destinationSpectrumGroups) is None:
+        if originSpectrumGroup is None or len(destinationSpectrumGroups) is None:
             return spectra
 
-        _groups = [referenceSpectrumGroup] + destinationSpectrumGroups
+        _groups = [originSpectrumGroup] + destinationSpectrumGroups
         # Copy peaks from A to B, B to C, C to D, etc.
-        _groups = [referenceSpectrumGroup] + destinationSpectrumGroups
+        _groups = [originSpectrumGroup] + destinationSpectrumGroups
         getLogger().info(f'Copying peaks started...')
         copiedPeaks = defaultdict(list)
         copiedPeakLists = []
@@ -384,8 +385,7 @@ class CopyPeakListsBetweenSGroupsPipe(SpectraPipe):
                 if not self.pipeline.isRunning:
                     raise RuntimeError('Pipeline is stopped')
 
-                referenceSpectrum = referenceSpectrumGroup.spectra[i]
-                referencePeakList = referenceSpectrum.peakLists[defaultPeakListIndice]
+                originSpectrum = originSpectrumGroup.spectra[i]
                 originPeakList = originSpectrum.peakLists[defaultPeakListIndice]
                 destinationSpectra = destinationSpectrumGroup.spectra
                 destinationSpectrum = destinationSpectra[i]
@@ -401,10 +401,10 @@ class CopyPeakListsBetweenSGroupsPipe(SpectraPipe):
                 originPeaks = originPeakList.peaks
                 # first, lets copy in bulk
                 newDestinationPeaks = []
-                for referencePeak, originPeak in zip(referencePeakList.peaks,
+                for originPeak, originPeak in zip(originPeakList.peaks,
                                                      originPeakList.peaks):  #they must be the same length, as we just copied!
                     newDestinationPeak = originPeak.copyTo(destinationPeakList)
-                    copiedPeaks[referencePeak].append(newDestinationPeak)
+                    copiedPeaks[originPeak].append(newDestinationPeak)
                     newDestinationPeaks.append(newDestinationPeak)
 
                 # apply local shifts to groups of peaks
@@ -475,7 +475,7 @@ class CopyPeakListsBetweenSGroupsPipe(SpectraPipe):
             if len(deltas) > 0:
                 _delta = abs(deltas[0])
                 if _delta >= minDelta:
-                    ## this is a wrong snap so put the peak back at the original reference position and get the height at position and assign a snap flag
+                    ## this is a wrong snap so put the peak back at the original origin position and get the height at position and assign a snap flag
                     controlPeak = None
                     for pk in groupPeaks:
                         if pk.spectrum in controlSpectrumGroup.spectra:
