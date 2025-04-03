@@ -15,8 +15,7 @@ from ccpn.util.Common import percentage
 from scipy.interpolate import interp1d
 import scipy.stats as ss
 
-from numba import jit
-@jit(nopython=True, nogil=True)
+
 def exponential_func(x, a, b):
     """
     x array, a is the intercept, b is the slope
